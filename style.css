@@ -6,8 +6,8 @@ h1 {
 }
 h2 a {
     text-decoration: none;
-    color: black;
-    background-color: rgb(17, 236, 236);
+    color: aqua;
+    background-color: rgb(19, 19, 13);
     
 }
 .logo {
@@ -140,4 +140,8 @@ p{
     padding-top: 20px;
     background-color: yellow;
     background-image: linear-gradient(to bottom, yellow, white);
+}
+
+#google {
+    margin-top: 20px;
 }

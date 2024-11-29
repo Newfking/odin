@@ -6,8 +6,8 @@ h1 {
 }
 h2 a {
     text-decoration: none;
-    color: aqua;
-    background-color: rgb(19, 19, 13);
+    color: black;
+    background-color: rgb(225, 240, 240);
     
 }
 .logo {
@@ -23,12 +23,11 @@ header {
     z-index: 999;
     width: 100%;
     
-    
 }
 nav {
     list-style-type: none; 
     margin-top: -20px;
-    
+    margin-bottom: -25px;
 }
 nav li {
     display: inline-flex;
@@ -44,7 +43,7 @@ nav a {
 nav a:hover {
     background-color: aqua;
     color: black;
-    
+    padding: 10px;
 }
 .pic1 {
    display: block;
@@ -60,10 +59,10 @@ h2, .intro {
 .intro {
     background: linear-gradient(to bottom, aqua, white);
     margin-bottom: -30px;
-    padding-top: 20px;
+    padding-top: 10px;
     padding-left: 10px;
     padding-right: 10px;
-    margin-top: 90px;
+    margin-top: 75px;
     
 }
 #yellow {
@@ -79,7 +78,7 @@ background-color: aqua;
     margin-left: -9px;
     margin-right: -9px;
     padding: 20px;
-    margin-top: -3px;
+    margin-top: 40px;
     background: linear-gradient(to top, yellow, white);
 }
 footer {
@@ -131,7 +130,7 @@ p{
 
 .brave {
     text-align: center;
-    
+    margin-bottom: 50px;
     margin-left: -8px;
     margin-right: -8px;
     margin-top: -1px;

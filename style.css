@@ -7,8 +7,9 @@ h1 {
 h2 a {
     text-decoration: none;
     color: black;
-    background-color: rgb(225, 240, 240);
-    
+    background-color: orangered;
+    box-shadow: 0 0 24px orangered;
+    border-radius: 8px;
 }
 .logo {
     width: 90px;
@@ -176,4 +177,27 @@ p{
   .buyButton {
     background-color: yellow;
 
+  }
+
+  .terms a {
+    font-size: small;
+    text-decoration: none;
+    color: black;
+  }
+
+  .terms {
+    font-size: small;
+  }
+
+  .pic1 {
+    animation: spin 4s linear infinite;
+  }
+
+  @keyframes pic1 {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
   }

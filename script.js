@@ -12,7 +12,7 @@ openFormLink.addEventListener('click', (event) => {
     formContainer.style.display = 'flex';
 } else {
     
-    alert('Please agree to the terms and conditions.');
+    alert('Please agree to the terms and services.');
 }
 });
 

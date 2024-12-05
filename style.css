@@ -7,9 +7,9 @@ h1 {
 h2 a {
     text-decoration: none;
     color: black;
-    background-color: orangered;
-    box-shadow: 0 0 24px orangered;
-    border-radius: 8px;
+    background-color: orange;
+    box-shadow: 0 0 30px orangered;
+    border-radius: 10px;
 }
 .logo {
     width: 90px;
@@ -52,8 +52,6 @@ nav a:hover {
 .pic1 {
    display: block;
    margin: 0% auto;
-   width: 250px;
-   height: 150px;
 }
 h2, .intro {
     background-color: aqua;
@@ -190,14 +188,25 @@ p{
   }
 
   .pic1 {
-    animation: spin 4s linear infinite;
+    animation: rotation 8s infinite linear;
+    height: 80px;
+    width: 110px;
+    justify-content: center;
+  }
+  
+  @keyframes rotation {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
   }
 
-  @keyframes pic1 {
-    0% {
-        transform: rotate(0deg);
-    }
-    100% {
-        transform: rotate(360deg);
-    }
+  .night {
+    background-color: black;
+    margin: -60px -10px -41px -10px;
+    padding: 0px;
+    background-image: linear-gradient(to top, rgb(253, 253, 253) 0%, black 20%, black 80%, rgba(255, 255, 255, 100%) 100%);
+      
   }

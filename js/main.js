@@ -155,16 +155,27 @@
   observe();
 
   /* ---------- Form sending ---------- */
+  const mailtoUrl = (data, subject) => {
+    const body = Object.entries(data)
+      .filter(([k, v]) => v && k !== "_gotcha")
+      .map(([k, v]) => `${k}: ${v}`)
+      .join("\n");
+    return `mailto:${S.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
   async function send(data, subject) {
     if (S.formEndpoint) {
       // Google Apps Script only accepts "simple" requests (no CORS preflight),
       // so send the JSON as text/plain there; Formspree etc. get normal JSON.
       const google = S.formEndpoint.includes("script.google.com");
+      // Don't let a slow service leave the button spinning forever.
+      const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+      const timer = ctrl && setTimeout(() => ctrl.abort(), 20000);
       const res = await fetch(S.formEndpoint, {
         method: "POST",
+        signal: ctrl ? ctrl.signal : undefined,
         headers: google ? { "Content-Type": "text/plain;charset=utf-8" } : { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ _subject: subject, ...data }),
-      });
+      }).finally(() => timer && clearTimeout(timer));
       if (!res.ok) throw new Error("Form service returned " + res.status);
       if (google) {
         const out = await res.json().catch(() => ({}));
@@ -173,11 +184,7 @@
       return "sent";
     }
     // Fallback: hand off to the visitor's email app
-    const body = Object.entries(data)
-      .filter(([k, v]) => v && k !== "_gotcha")
-      .map(([k, v]) => `${k}: ${v}`)
-      .join("\n");
-    window.location.href = `mailto:${S.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = mailtoUrl(data, subject);
     return "mailto";
   }
   const formData = (form) => Object.fromEntries(new FormData(form).entries());
@@ -351,8 +358,9 @@
         sessionStorage.setItem("und_order", JSON.stringify({ ref, plan: p.id, name: data.name, email: data.email }));
       } catch (_) {}
 
+      const subject = `New order ${ref}: ${p.name}${mp ? " + " + mp.name : ""} — ${data.business || data.event_name || data.name}`;
       try {
-        const how = await send(data, `New order ${ref}: ${p.name}${mp ? " + " + mp.name : ""} — ${data.business || data.event_name || data.name}`);
+        const how = await send(data, subject);
         if (p.squareLink) {
           setStatus(status, "Taking you to Square to pay securely…", "ok");
           // small delay so a mailto hand-off can open first
@@ -361,8 +369,16 @@
           window.location.href = `thanks.html?ref=${encodeURIComponent(ref)}&invoice=1`;
         }
       } catch (err) {
-        payBtn.classList.remove("is-loading");
-        setStatus(status, `Something went wrong saving your details. Please try again or email ${S.email}.`, "err");
+        if (p.squareLink) {
+          // Never block a customer from paying because the inbox hiccuped:
+          // open their email app with the details, then continue to Square.
+          setStatus(status, "Your email app will open with your order details, please hit send. Then we'll take you to Square…", "ok");
+          window.location.href = mailtoUrl(data, subject);
+          setTimeout(() => (window.location.href = p.squareLink), 2500);
+        } else {
+          payBtn.classList.remove("is-loading");
+          setStatus(status, `Something went wrong saving your details. Please try again or email ${S.email}.`, "err");
+        }
       }
     });
   }

@@ -8,45 +8,112 @@
  * SETUP (about 5 minutes):
  *   1. Create a new Google Sheet (signed in as admin@undiluted.ca), e.g. "Undiluted Orders".
  *   2. Extensions -> Apps Script. Delete what's there, paste this whole file, click Save.
- *   3. Deploy -> New deployment -> type "Web app".
+ *   3. Pick "doGet" in the function list and click Run once to approve permissions.
+ *   4. Deploy -> New deployment -> type "Web app".
  *        Execute as: Me      Who has access: Anyone
- *      Click Deploy, allow the permissions, and copy the Web app URL
- *      (looks like https://script.google.com/macros/s/AKfy.../exec).
- *   4. Paste that URL into formEndpoint in js/config.js.
+ *      Click Deploy and copy the Web app URL (ends in /exec).
+ *   5. Paste that URL into formEndpoint in js/config.js.
  *
- * If you edit this script later: Deploy -> Manage deployments -> edit (pencil)
- * -> Version: New version -> Deploy. The URL stays the same.
+ * UPDATING this script later: paste the new code, Save, then
+ * Deploy -> Manage deployments -> pencil -> Version: New version -> Deploy.
+ * The URL stays the same.
  */
 
 const NOTIFY_EMAIL = "admin@undiluted.ca";
 
+// Abuse limits: the web app is public, so keep junk out.
+const MAX_FIELDS = 40;            // fields per submission
+const MAX_VALUE_LENGTH = 5000;    // characters per field
+const MAX_PER_HOUR = 60;          // submissions per hour, all visitors combined
+
 function doPost(e) {
   try {
-    const data = JSON.parse((e && e.postData && e.postData.contents) || "{}");
+    let raw;
+    try {
+      raw = JSON.parse((e && e.postData && e.postData.contents) || "{}");
+    } catch (_) {
+      return reply({ ok: false, error: "Bad request" });
+    }
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return reply({ ok: false, error: "Bad request" });
 
     // Spam trap: real visitors never fill the hidden _gotcha field.
-    if (data._gotcha) return reply({ ok: true });
-    delete data._gotcha;
+    if (raw._gotcha) return reply({ ok: true });
 
-    const subject = String(data._subject || "New website submission");
-    delete data._subject;
+    if (!underRateLimit()) return reply({ ok: false, error: "Too many submissions, try again later" });
+
+    const subject = clean(raw._subject || "New website submission").replace(/[\r\n]+/g, " ").slice(0, 150);
+    const data = sanitize(raw);
+    if (!Object.keys(data).length) return reply({ ok: false, error: "Empty submission" });
 
     const tab = data.order_ref ? "Orders"
       : data.attending !== undefined || data.guests !== undefined ? "RSVPs"
       : data.message !== undefined && data.email === undefined ? "Guestbook"
       : "Messages";
 
-    saveRow(tab, data);
-    notify(subject, data);
+    // One submission at a time, so two arriving together can't clash
+    // over the header row or both try to create the same tab.
+    const lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      saveRow(tab, data);
+    } finally {
+      lock.releaseLock();
+    }
+
+    // The row is saved. An email problem (e.g. daily quota) must not
+    // make the visitor think their order failed.
+    try {
+      notify(subject, data);
+    } catch (mailErr) {
+      console.error("Email failed: " + mailErr);
+    }
     return reply({ ok: true });
   } catch (err) {
-    return reply({ ok: false, error: String(err) });
+    console.error(err);
+    return reply({ ok: false, error: "Could not save submission" });
   }
 }
 
 // Visiting the URL in a browser shows this, handy for checking it's deployed.
 function doGet() {
   return reply({ ok: true, message: "Undiluted form inbox is running." });
+}
+
+/** Keep only sensible field names, cap counts and lengths. */
+function sanitize(raw) {
+  const out = {};
+  let n = 0;
+  Object.keys(raw).forEach((k) => {
+    if (n >= MAX_FIELDS) return;
+    if (k.charAt(0) === "_" || !/^[a-z][a-z0-9_]{0,39}$/i.test(k)) return;
+    const v = raw[k];
+    if (v === null || v === undefined || typeof v === "object") return;
+    out[k] = clean(v).slice(0, MAX_VALUE_LENGTH);
+    n++;
+  });
+  return out;
+}
+
+function clean(v) {
+  return String(v).trim();
+}
+
+/**
+ * Stop visitor text being treated as a spreadsheet formula
+ * (e.g. "=IMPORTXML(...)" or "=HYPERLINK(...)"). A leading apostrophe
+ * makes Sheets store it as plain text.
+ */
+function asText(v) {
+  if (typeof v !== "string") return v;
+  return /^[=+\-@\t\r]/.test(v) ? "'" + v : v;
+}
+
+function underRateLimit() {
+  const cache = CacheService.getScriptCache();
+  const key = "count_" + Utilities.formatDate(new Date(), "UTC", "yyyyMMddHH");
+  const count = Number(cache.get(key) || 0) + 1;
+  cache.put(key, String(count), 3600);
+  return count <= MAX_PER_HOUR;
 }
 
 function saveRow(tabName, data) {
@@ -62,7 +129,7 @@ function saveRow(tabName, data) {
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight("bold");
     sheet.setFrozenRows(1);
   }
-  sheet.appendRow(headers.map((h) => (row[h] === undefined ? "" : row[h])));
+  sheet.appendRow(headers.map((h) => (row[h] === undefined ? "" : asText(row[h]))));
 }
 
 function notify(subject, data) {

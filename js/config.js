@@ -23,7 +23,7 @@ window.SITE = {
      Also works: a Formspree endpoint, "https://formspree.io/f/abcdwxyz".
      If left empty, forms fall back to opening the visitor's
      email app addressed to `email` above.                    */
-  formEndpoint: "https://script.google.com/macros/s/AKfycbzuMdys_ZJ_CniJuVKAjy9IFflm_lrHKt81WyvdngqCEB2l8Wszu--MTenYRaYeLHMWhg/exec",
+  formEndpoint: "https://script.google.com/macros/s/AKfycbzkQ4avRRHX33BzV9a6K1v_9se722WoWMMrAxzbiPtt37LjYwXatzRkMHGjX-kZw2HX/exec",
 
   /* ---- Where Square sends people after paying ----------
      Set this as the "redirect URL" on each Square payment link. */

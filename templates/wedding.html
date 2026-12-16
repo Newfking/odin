@@ -219,7 +219,8 @@
     tick(); setInterval(tick, 1000);
   })();
 
-  // RSVP: set ENDPOINT to a Formspree URL to receive replies by email.
+  // RSVP: set ENDPOINT to a Google Apps Script web app URL (see setup/google-sheets-form.gs)
+  // or a Formspree URL. Each RSVP is emailed and, with Google, added to a Sheet: your guest list.
   const ENDPOINT = "";
   document.getElementById("rsvp-form").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -227,7 +228,7 @@
     const data = Object.fromEntries(new FormData(f));
     if (ENDPOINT) {
       try {
-        await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ _subject: "RSVP: " + data.name, ...data }) });
+        await fetch(ENDPOINT, { method: "POST", headers: ENDPOINT.includes("script.google.com") ? { "Content-Type": "text/plain;charset=utf-8" } : { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ _subject: "RSVP: " + data.name, ...data }) });
       } catch (_) {}
     }
     f.innerHTML = '<p class="thanks">' + (data.attending === "yes" ? "Thank you! We can't wait to see you there. 🤍" : "Thank you for letting us know. You'll be missed. 🤍") + "</p>";

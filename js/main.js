@@ -157,12 +157,19 @@
   /* ---------- Form sending ---------- */
   async function send(data, subject) {
     if (S.formEndpoint) {
+      // Google Apps Script only accepts "simple" requests (no CORS preflight),
+      // so send the JSON as text/plain there; Formspree etc. get normal JSON.
+      const google = S.formEndpoint.includes("script.google.com");
       const res = await fetch(S.formEndpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        headers: google ? { "Content-Type": "text/plain;charset=utf-8" } : { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ _subject: subject, ...data }),
       });
       if (!res.ok) throw new Error("Form service returned " + res.status);
+      if (google) {
+        const out = await res.json().catch(() => ({}));
+        if (!out.ok) throw new Error(out.error || "Google Sheets inbox did not accept the form");
+      }
       return "sent";
     }
     // Fallback: hand off to the visitor's email app

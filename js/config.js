@@ -16,11 +16,14 @@ window.SITE = {
 
   /* ---- Form inbox -------------------------------------
      Order details and contact messages are sent here.
-     1. Make a free form at https://formspree.io
-     2. Paste its endpoint, e.g. "https://formspree.io/f/abcdwxyz"
+     Recommended (Google Workspace): follow setup/google-sheets-form.gs
+       and paste the Web app URL, e.g.
+       "https://script.google.com/macros/s/AKfy.../exec"
+       Each order is emailed to you AND saved in a Google Sheet.
+     Also works: a Formspree endpoint, "https://formspree.io/f/abcdwxyz".
      If left empty, forms fall back to opening the visitor's
      email app addressed to `email` above.                    */
-  formEndpoint: "",
+  formEndpoint: "https://script.google.com/macros/s/AKfycbzuMdys_ZJ_CniJuVKAjy9IFflm_lrHKt81WyvdngqCEB2l8Wszu--MTenYRaYeLHMWhg/exec",
 
   /* ---- Where Square sends people after paying ----------
      Set this as the "redirect URL" on each Square payment link. */
@@ -43,7 +46,7 @@ window.SITE = {
       billing: "one-time",
       note: "One-time build fee",
       featured: true,
-      squareLink: "",
+      squareLink: "https://square.link/u/jYhGLxAY",
       features: [
         "Custom design, 1–2 pages (add more anytime)",
         "Looks great on phones, tablets & desktop",
@@ -62,7 +65,7 @@ window.SITE = {
       billing: "month",
       note: "Starts when your site goes live · cancel anytime",
       featured: false,
-      squareLink: "",
+      squareLink: "https://square.link/u/xl2Hkfa2",
       features: [
         "Domain name (yourbusiness.ca) included",
         "Fast, secure hosting with SSL (the padlock)",
@@ -80,7 +83,7 @@ window.SITE = {
       billing: "month",
       note: "Starts when your site goes live · cancel anytime",
       featured: false,
-      squareLink: "",
+      squareLink: "https://square.link/u/JGuNlEGd",
       features: [
         "Domain name (yourbusiness.ca) included",
         "Fast, secure hosting with SSL (the padlock)",
@@ -99,7 +102,7 @@ window.SITE = {
       billing: "one-time",
       note: "Online for 6 months",
       featured: false,
-      squareLink: "",
+      squareLink: "https://square.link/u/hoCWaHuc",
       features: [
         "Single-page site from a template",
         "Live countdown to the big day",
@@ -118,7 +121,7 @@ window.SITE = {
       billing: "one-time",
       note: "Online for 12 months",
       featured: true,
-      squareLink: "",
+      squareLink: "https://square.link/u/fRANSOJP",
       features: [
         "Everything in Event Page",
         "Full photo gallery (up to 50 pictures)",

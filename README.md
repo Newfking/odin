@@ -22,13 +22,21 @@ small businesses (and pages for events). Hosted free on GitHub Pages (see `CNAME
 ### 1. Contact email
 In `js/config.js` set `email` (and `phone` if you want it shown).
 
-### 2. Receive form submissions (orders + contact)
-Static sites can't send email on their own, so use a free form service:
-1. Sign up at <https://formspree.io> and create a form.
-2. Copy its endpoint (looks like `https://formspree.io/f/abcdwxyz`).
-3. Paste it into `formEndpoint` in `js/config.js`.
+### 2. Receive form submissions (orders, contact, RSVPs)
+Static sites can't send email on their own. **Recommended: Google Sheets + Gmail (Workspace).**
+Every submission is emailed to admin@undiluted.ca and saved as a row in a Google Sheet.
 
-Until you do this, forms fall back to opening the visitor's email app.
+1. Signed in as admin@undiluted.ca, create a Google Sheet (e.g. "Undiluted Orders").
+2. **Extensions → Apps Script**, replace the code with `setup/google-sheets-form.gs`, Save.
+3. **Deploy → New deployment → Web app**, *Execute as:* Me, *Who has access:* **Anyone** → Deploy → allow permissions.
+4. Copy the Web app URL (`https://script.google.com/macros/s/.../exec`) into `formEndpoint` in `js/config.js`.
+
+Orders, Messages, RSVPs and Guestbook entries each get their own tab. For a client's event,
+make a separate Sheet + deployment and put its URL in that template's `ENDPOINT`. That Sheet
+is their RSVP tracker / guest list.
+
+Alternative: a [Formspree](https://formspree.io) endpoint also works in `formEndpoint`.
+Until one is set, forms fall back to opening the visitor's email app.
 
 ### 3. Square payments
 The site uses **Square Payment Links**. Square hosts the checkout page, so no server

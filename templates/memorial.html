@@ -22,7 +22,6 @@
   nav a { text-decoration:none; font-size:.85rem; letter-spacing:.14em; text-transform:uppercase; color:var(--soft); }
   nav a:hover { color:var(--slate); }
   .hero { text-align:center; padding:90px 20px 100px; background:linear-gradient(180deg, var(--mist), var(--paper)); }
-  .portrait { width:220px; height:270px; margin:0 auto 36px; border-radius:110px 110px 14px 14px; background:#8c96a3 url(../images/templates/memorial-portrait.jpg) 35% center/cover; box-shadow:0 0 0 10px #fff, 0 0 0 11px var(--line), 0 30px 60px -30px rgba(47,58,69,.5); }
   .hero small { letter-spacing:.28em; text-transform:uppercase; font-size:.8rem; color:var(--lav); }
   .hero h1 { font-size:clamp(2.6rem, 7vw, 4.4rem); margin:14px 0 6px; }
   .hero h1 em { font-size:.55em; display:block; color:var(--soft); margin-top:4px; }
@@ -81,7 +80,6 @@
 </ul></nav>
 
 <header class="hero">
-  <div class="portrait" role="img" aria-label="Portrait of Margaret"></div>
   <small>Celebrating the life of</small>
   <h1>Margaret Anne Collins<em>"Peggy"</em></h1>
   <div class="years">1941 · 2025</div>
@@ -159,14 +157,15 @@
 <div class="und-demo">Demo template by <a href="../index.html">Undiluted</a> · names &amp; details are placeholders · <a href="../order.html?plan=event-premium&amp;template=memorial">Use this design →</a></div>
 
 <script>
-  // Guestbook: set ENDPOINT to a Formspree URL so the family receives each message.
+  // Guestbook: set ENDPOINT to a Google Apps Script web app URL (see setup/google-sheets-form.gs)
+  // or a Formspree URL so the family receives each message.
   // New entries appear on the page right away; add approved ones to the HTML to keep them.
   const ENDPOINT = "";
   document.getElementById("book-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = e.target;
     const data = Object.fromEntries(new FormData(f));
-    if (ENDPOINT) { try { await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ _subject: "Guestbook: " + data.name, ...data }) }); } catch (_) {} }
+    if (ENDPOINT) { try { await fetch(ENDPOINT, { method: "POST", headers: ENDPOINT.includes("script.google.com") ? { "Content-Type": "text/plain;charset=utf-8" } : { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ _subject: "Guestbook: " + data.name, ...data }) }); } catch (_) {} }
     const div = document.createElement("div");
     div.className = "entry";
     const p = document.createElement("p"); p.textContent = "“" + data.message + "”";

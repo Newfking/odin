@@ -32,7 +32,6 @@ Demo photos are from [Pexels](https://www.pexels.com) under the [Pexels License]
 | fitness-conditioning.jpg | https://www.pexels.com/photo/1092875/ |
 | fitness-yoga.jpg | https://www.pexels.com/photo/6339344/ |
 | wedding-couple.jpg | https://www.pexels.com/photo/10123068/ |
-| memorial-portrait.jpg | https://www.pexels.com/photo/11883419/ |
 | memorial-1.jpg | https://www.pexels.com/photo/16865233/ |
 | memorial-2.jpg | https://www.pexels.com/photo/3617568/ |
 | memorial-3.jpg | https://www.pexels.com/photo/6274899/ |

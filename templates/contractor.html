@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northline Renovations — Plumbing, Electrical &amp; Renovations</title>
+<meta name="description" content="Licensed and insured home renovations, plumbing and electrical. Free quotes, upfront pricing, 24/7 emergency service.">
+<script>if (window.self !== window.top) document.documentElement.classList.add("in-frame");</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#0f1d33; --navy-2:#16294a; --steel:#5b6b84; --safety:#ff8a00; --bg:#f4f6f9; --line:#dde3ec; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:Inter, system-ui, sans-serif; color:var(--navy); background:#fff; line-height:1.6; }
+  h1,h2,h3 { font-family:Archivo, sans-serif; line-height:1.05; margin:0 0 .45em; letter-spacing:-.01em; }
+  a { color:inherit; }
+  .wrap { width:min(1160px, 100% - 40px); margin-inline:auto; }
+  .btn { display:inline-flex; align-items:center; gap:10px; padding:15px 26px; border-radius:8px; font-weight:700; text-decoration:none; border:0; cursor:pointer; font-size:1rem; font-family:inherit; }
+  .btn-orange { background:var(--safety); color:#1b0e00; }
+  .btn-orange:hover { background:#ffa033; }
+  .btn-outline { border:2px solid rgba(255,255,255,.4); color:#fff; }
+  .btn-outline:hover { border-color:#fff; }
+  .topbar { background:var(--safety); color:#1b0e00; font-weight:600; font-size:.9rem; padding:8px 0; text-align:center; }
+  header { background:var(--navy); color:#fff; position:sticky; top:0; z-index:10; }
+  nav { display:flex; align-items:center; justify-content:space-between; height:76px; }
+  .logo { display:flex; align-items:center; gap:12px; text-decoration:none; font-family:Archivo, sans-serif; font-weight:800; font-size:1.3rem; letter-spacing:.02em; }
+  .logo svg { width:38px; height:38px; }
+  nav ul { display:flex; gap:28px; list-style:none; margin:0; padding:0; }
+  nav ul a { text-decoration:none; color:#c6d0e0; font-weight:500; }
+  nav ul a:hover { color:#fff; }
+  .phone { text-decoration:none; font-weight:700; display:flex; gap:10px; align-items:center; }
+  .phone small { display:block; font-weight:500; color:#9fb0c9; font-size:.75rem; }
+  @media (max-width:860px){ nav ul { display:none; } }
+  /* hero */
+  .hero { background:
+      linear-gradient(90deg, var(--navy) 35%, rgba(15,29,51,.75) 70%, rgba(15,29,51,.4)),
+      repeating-linear-gradient(90deg, #22385e 0 2px, transparent 2px 80px),
+      repeating-linear-gradient(0deg, #22385e 0 2px, transparent 2px 80px),
+      var(--navy-2);
+    color:#fff; padding:96px 0 120px; }
+  .hero .wrap { display:grid; grid-template-columns:1.2fr .8fr; gap:48px; align-items:center; }
+  .hero h1 { font-size:clamp(2.6rem, 6vw, 4.4rem); text-transform:uppercase; }
+  .hero h1 span { color:var(--safety); }
+  .hero p { color:#c6d0e0; font-size:1.15rem; max-width:540px; margin:0 0 32px; }
+  .ctas { display:flex; gap:14px; flex-wrap:wrap; }
+  .trust { display:flex; gap:28px; flex-wrap:wrap; margin-top:40px; color:#c6d0e0; font-size:.92rem; }
+  .trust b { display:block; color:#fff; font-family:Archivo, sans-serif; font-size:1.6rem; }
+  .quote-card { background:#fff; color:var(--navy); border-radius:14px; padding:30px; box-shadow:0 30px 60px -20px rgba(0,0,0,.5); }
+  .quote-card h3 { font-size:1.4rem; }
+  .quote-card p { color:var(--steel); font-size:.95rem; margin:0 0 18px; }
+  .f { display:grid; gap:12px; }
+  .f input, .f select, .f textarea { width:100%; padding:13px 14px; border:1.5px solid var(--line); border-radius:8px; font:inherit; background:var(--bg); }
+  .f input:focus, .f select:focus, .f textarea:focus { outline:none; border-color:var(--safety); background:#fff; }
+  .f textarea { min-height:80px; resize:vertical; }
+  .f .btn { width:100%; justify-content:center; }
+  .ok { color:#15803d; font-weight:600; font-size:.95rem; }
+  @media (max-width:900px){ .hero .wrap { grid-template-columns:1fr; } }
+  section { padding:88px 0; }
+  .head { max-width:640px; margin-bottom:48px; }
+  .head small { color:var(--safety); font-weight:700; letter-spacing:.14em; text-transform:uppercase; font-size:.8rem; }
+  .head h2 { font-size:clamp(2rem, 4vw, 2.9rem); margin-top:10px; }
+  .head p { color:var(--steel); font-size:1.08rem; }
+  .services { display:grid; grid-template-columns:repeat(3, 1fr); gap:22px; }
+  @media (max-width:900px){ .services { grid-template-columns:1fr 1fr; } }
+  @media (max-width:600px){ .services { grid-template-columns:1fr; } }
+  .svc { border:1px solid var(--line); border-radius:14px; padding:28px; transition:.2s; background:#fff; }
+  .svc:hover { border-color:var(--safety); box-shadow:0 18px 40px -20px rgba(15,29,51,.35); transform:translateY(-3px); }
+  .svc .ic { width:52px; height:52px; border-radius:12px; background:#fff3e3; display:grid; place-items:center; font-size:1.6rem; margin-bottom:18px; }
+  .svc p { color:var(--steel); margin:0; }
+  .why { background:var(--bg); }
+  .why .wrap { display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:center; }
+  @media (max-width:900px){ .why .wrap { grid-template-columns:1fr; } }
+  .checks { list-style:none; padding:0; margin:0; display:grid; gap:18px; }
+  .checks li { display:flex; gap:14px; }
+  .checks li::before { content:"✓"; flex-shrink:0; width:28px; height:28px; border-radius:50%; background:var(--safety); color:#1b0e00; font-weight:800; display:grid; place-items:center; }
+  .checks b { display:block; }
+  .checks span { color:var(--steel); }
+  .jobs { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+  .job { aspect-ratio:4/3; border-radius:12px; position:relative; overflow:hidden; color:#fff; display:flex; align-items:flex-end; padding:16px; font-weight:700; }
+  .job::before { content:""; position:absolute; inset:0; z-index:0; }
+  .job span { position:relative; z-index:1; background:rgba(15,29,51,.75); padding:6px 12px; border-radius:6px; font-size:.88rem; }
+  .j1 { background:linear-gradient(135deg,#8aa0bd,#3b4f6e); }
+  .j2 { background:linear-gradient(135deg,#d9b38c,#8a5a35); }
+  .j3 { background:linear-gradient(135deg,#9fb8a5,#476655); }
+  .j4 { background:linear-gradient(135deg,#c9c2b8,#6f675d); }
+  .reviews { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+  @media (max-width:900px){ .reviews { grid-template-columns:1fr; } }
+  .rev { border:1px solid var(--line); border-radius:14px; padding:26px; }
+  .rev .stars { color:var(--safety); letter-spacing:2px; margin-bottom:10px; }
+  .rev p { margin:0 0 14px; }
+  .rev small { color:var(--steel); font-weight:600; }
+  .area { background:var(--navy); color:#fff; }
+  .area .head p { color:#c6d0e0; }
+  .towns { display:flex; flex-wrap:wrap; gap:10px; }
+  .towns span { border:1px solid #2c4166; border-radius:999px; padding:8px 16px; color:#c6d0e0; }
+  .cta { background:var(--safety); color:#1b0e00; padding:56px 0; }
+  .cta .wrap { display:flex; justify-content:space-between; align-items:center; gap:24px; flex-wrap:wrap; }
+  .cta h2 { margin:0; font-size:clamp(1.7rem, 3vw, 2.3rem); }
+  .cta .btn { background:var(--navy); color:#fff; }
+  footer { background:#0a1424; color:#8a9bb6; padding:36px 0; font-size:.9rem; }
+  footer .wrap { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+  footer a { color:#fff; }
+  .und-demo { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:9999; background:#0b0d12; color:#fff; font:500 13px/1.4 system-ui, sans-serif; padding:10px 18px; border-radius:999px; box-shadow:0 10px 30px rgba(0,0,0,.35); white-space:nowrap; }
+  .und-demo a { color:#ffc23d; text-decoration:none; font-weight:600; }
+  .in-frame .und-demo { display:none; }
+  @media (max-width:760px){ .und-demo { white-space:normal; width:calc(100% - 32px); text-align:center; } }
+</style>
+</head>
+<body>
+<div class="topbar">🚨 24/7 emergency plumbing &amp; electrical: call <a href="tel:+15555550188">(555) 555-0188</a></div>
+<header>
+  <nav class="wrap">
+    <a class="logo" href="#">
+      <svg viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="8" fill="#ff8a00"/><path d="M8 28 20 12l12 16" stroke="#0f1d33" stroke-width="4" stroke-linejoin="round"/><path d="M15 28v-6h10v6" stroke="#0f1d33" stroke-width="3"/></svg>
+      NORTHLINE
+    </a>
+    <ul>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#work">Our work</a></li>
+      <li><a href="#reviews">Reviews</a></li>
+      <li><a href="#area">Service area</a></li>
+    </ul>
+    <a class="phone" href="tel:+15555550188"><span>📞</span><span>(555) 555-0188<small>Free quotes</small></span></a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Done right.<br><span>Done on time.</span></h1>
+      <p>Licensed, insured and local. From a leaky tap to a full basement reno, we show up when we say we will and price the job before we start.</p>
+      <div class="ctas">
+        <a class="btn btn-orange" href="#quote">Get a free quote</a>
+        <a class="btn btn-outline" href="tel:+15555550188">Call now</a>
+      </div>
+      <div class="trust">
+        <div><b>15+</b>years in business</div>
+        <div><b>1,200+</b>jobs completed</div>
+        <div><b>2-yr</b>workmanship warranty</div>
+      </div>
+    </div>
+    <form class="quote-card f" id="quote" onsubmit="event.preventDefault(); this.innerHTML='<h3>Thanks!</h3><p class=ok>✓ We got your request and will call you within 24 hours.</p>';">
+      <h3>Free, no-obligation quote</h3>
+      <p>Tell us about the job. We usually reply the same day.</p>
+      <input name="name" placeholder="Your name" required autocomplete="name">
+      <input name="phone" type="tel" placeholder="Phone number" required autocomplete="tel">
+      <select name="service" required>
+        <option value="">What do you need?</option>
+        <option>Plumbing</option><option>Electrical</option><option>Kitchen / bathroom reno</option><option>Basement finishing</option><option>Decks &amp; exterior</option><option>Something else</option>
+      </select>
+      <textarea name="details" placeholder="Short description of the job"></textarea>
+      <button class="btn btn-orange" type="submit">Request my quote</button>
+    </form>
+  </div>
+</section>
+
+<section id="services">
+  <div class="wrap">
+    <div class="head"><small>What we do</small><h2>One call for the whole house.</h2><p>Our own licensed trades on every job, so there's no chasing subcontractors.</p></div>
+    <div class="services">
+      <div class="svc"><div class="ic">🚿</div><h3>Plumbing</h3><p>Leaks, clogs, water heaters, fixtures and full re-pipes.</p></div>
+      <div class="svc"><div class="ic">⚡</div><h3>Electrical</h3><p>Panel upgrades, lighting, EV chargers, outlets and inspections.</p></div>
+      <div class="svc"><div class="ic">🛁</div><h3>Bathrooms</h3><p>Tile, tubs, showers and vanities, start to finish in as little as 2 weeks.</p></div>
+      <div class="svc"><div class="ic">🍳</div><h3>Kitchens</h3><p>Cabinets, counters, backsplash and layout changes.</p></div>
+      <div class="svc"><div class="ic">🏠</div><h3>Basements</h3><p>Framing, insulation, drywall, flooring. Turn wasted space into living space.</p></div>
+      <div class="svc"><div class="ic">🪵</div><h3>Decks &amp; exterior</h3><p>Decks, fences, siding repair and windows.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="why" id="work">
+  <div class="wrap">
+    <div>
+      <div class="head" style="margin-bottom:28px;"><small>Why Northline</small><h2>No surprises. Ever.</h2></div>
+      <ul class="checks">
+        <li><div><b>Upfront, written pricing</b><span>You approve the price before we lift a tool.</span></div></li>
+        <li><div><b>Licensed &amp; fully insured</b><span>Peace of mind for you and your home.</span></div></li>
+        <li><div><b>We clean up after ourselves</b><span>Floors covered, dust controlled, garbage gone.</span></div></li>
+        <li><div><b>2-year workmanship warranty</b><span>If something we did isn't right, we come back.</span></div></li>
+      </ul>
+    </div>
+    <div class="jobs">
+      <div class="job j1"><span>Basement finish</span></div>
+      <div class="job j2"><span>Kitchen remodel</span></div>
+      <div class="job j3"><span>Ensuite bathroom</span></div>
+      <div class="job j4"><span>Panel upgrade</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="reviews">
+  <div class="wrap">
+    <div class="head"><small>Reviews</small><h2>What our neighbours say.</h2></div>
+    <div class="reviews">
+      <div class="rev"><div class="stars">★★★★★</div><p>"Showed up on time, explained everything and the price didn't change. Our bathroom looks amazing."</p><small>— Homeowner, kitchen &amp; bath</small></div>
+      <div class="rev"><div class="stars">★★★★★</div><p>"Called at 11pm with a burst pipe. They were here in under an hour. Can't recommend them enough."</p><small>— Homeowner, emergency plumbing</small></div>
+      <div class="rev"><div class="stars">★★★★★</div><p>"Finished our basement ahead of schedule. Clean, tidy crew and great communication the whole way."</p><small>— Homeowner, basement</small></div>
+    </div>
+  </div>
+</section>
+
+<section class="area" id="area">
+  <div class="wrap">
+    <div class="head"><small>Service area</small><h2>Proudly local.</h2><p>We serve Anytown and everywhere within about 45 minutes, including:</p></div>
+    <div class="towns"><span>Anytown</span><span>Riverside</span><span>Maple Bay</span><span>Hillcrest</span><span>Oak Harbour</span><span>Pine Ridge</span><span>Westbrook</span><span>Cedar Point</span></div>
+  </div>
+</section>
+
+<div class="cta"><div class="wrap"><h2>Got a project in mind? Let's talk.</h2><a class="btn" href="#quote">Get my free quote</a></div></div>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="y"></span> Northline Renovations · Licensed &amp; insured</span>
+    <span>Website by <a href="../index.html">Undiluted</a></span>
+  </div>
+</footer>
+
+<div class="und-demo">Demo template by <a href="../index.html">Undiluted</a> · names &amp; details are placeholders · <a href="../order.html?plan=business-launch&amp;template=contractor">Use this design →</a></div>
+<script>document.getElementById("y").textContent = new Date().getFullYear();</script>
+</body>
+</html>

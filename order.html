@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07080c">
+  <link rel="icon" href="images/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32x32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <title>Order — Undiluted</title>
+  <meta name="description" content="Order your website or event page from Undiluted. Secure payment by Square.">
+  <meta name="robots" content="noindex">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="index.html" aria-label="Undiluted home"><span class="orb"></span>Undiluted</a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav-links"><span></span></button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html#services">Services</a></li>
+        <li><a href="index.html#pricing">Pricing</a></li>
+        <li><a href="portfolio.html">Templates</a></li>
+        <li><a href="index.html#faq">FAQ</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+        <li><a class="btn btn-primary" href="order.html">Get started</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero" style="padding-bottom:16px;">
+      <div class="container">
+        <span class="eyebrow">Get started</span>
+        <h1 style="font-size:clamp(2rem,4vw,3rem);">Let's build your site.</h1>
+        <p class="lead" style="max-width:620px;">Two minutes of info, then secure checkout with Square. We'll be in touch within one business day to get your content.</p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:32px;">
+      <form id="order-form" class="container order-wrap">
+        <div>
+          <div class="order-block">
+            <h2 class="step-label"><span>1</span>Choose your plan</h2>
+            <div id="plan-options"></div>
+          </div>
+
+          <div class="order-block">
+            <h2 class="step-label"><span>2</span>Your details</h2>
+            <div class="form-grid">
+              <div class="field">
+                <label for="o-name">Full name</label>
+                <input id="o-name" name="name" type="text" autocomplete="name" required>
+              </div>
+              <div class="field">
+                <label for="o-email">Email</label>
+                <input id="o-email" name="email" type="email" autocomplete="email" required>
+              </div>
+              <div class="field">
+                <label for="o-phone">Phone</label>
+                <input id="o-phone" name="phone" type="tel" autocomplete="tel" required>
+              </div>
+              <div class="field">
+                <label for="o-contact">Best way to reach you</label>
+                <select id="o-contact" name="contact_pref">
+                  <option>Email</option>
+                  <option>Phone call</option>
+                  <option>Text message</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="order-block">
+            <h2 class="step-label"><span>3</span>About your project</h2>
+            <div class="form-grid">
+              <!-- Business fields -->
+              <div class="field business-only">
+                <label for="o-business">Business name</label>
+                <input id="o-business" name="business" type="text" autocomplete="organization" required>
+              </div>
+              <div class="field business-only">
+                <label for="o-type">Type of business</label>
+                <input id="o-type" name="business_type" type="text" placeholder="e.g. café, plumber, hair salon">
+              </div>
+              <div class="field business-only">
+                <label for="o-city">Town / city</label>
+                <input id="o-city" name="city" type="text" autocomplete="address-level2">
+              </div>
+              <div class="field business-only">
+                <label for="o-domain">Domain name</label>
+                <select id="o-domain" name="domain">
+                  <option value="Need one">I need one, please pick/register it</option>
+                  <option value="Already own one">I already own one</option>
+                  <option value="Not sure">Not sure</option>
+                </select>
+              </div>
+              <div class="field business-only">
+                <label for="o-want-domain">Domain you'd like <span class="opt">(optional)</span></label>
+                <input id="o-want-domain" name="domain_wanted" type="text" placeholder="e.g. smithplumbing.ca">
+              </div>
+
+              <!-- Event fields -->
+              <div class="field event-only" hidden>
+                <label for="o-event">Event name</label>
+                <input id="o-event" name="event_name" type="text" placeholder="e.g. Sarah &amp; Tom's Wedding" required>
+              </div>
+              <div class="field event-only" hidden>
+                <label for="o-date">Event date</label>
+                <input id="o-date" name="event_date" type="date" required>
+              </div>
+              <div class="field event-only full" hidden>
+                <label for="o-venue">Venue / location <span class="opt">(optional)</span></label>
+                <input id="o-venue" name="venue" type="text">
+              </div>
+
+              <div class="field">
+                <label for="template">Template <span class="opt">(optional)</span></label>
+                <select id="template" name="template">
+                  <option value="">Not sure yet / custom</option>
+                </select>
+                <div class="hint"><a href="portfolio.html" target="_blank" rel="noopener">Browse templates ↗</a></div>
+              </div>
+              <div class="field">
+                <label for="o-colors">Colours or style you like <span class="opt">(optional)</span></label>
+                <input id="o-colors" name="style" type="text" placeholder="e.g. navy & gold, clean and modern">
+              </div>
+              <div class="field full">
+                <label for="o-notes">Tell us about it</label>
+                <textarea id="o-notes" name="notes" placeholder="What you do, who your customers are, anything you'd like on the site. Links to sites you like are helpful too."></textarea>
+              </div>
+              <div class="hp" aria-hidden="true"><input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
+              <div class="full">
+                <label class="check">
+                  <input type="checkbox" name="agreed_terms" value="yes" required>
+                  <span>I agree to the <a href="terms-and-services.html" target="_blank" rel="noopener">Terms of Service</a>.</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="summary" aria-label="Order summary">
+          <h3>Order summary</h3>
+          <div class="summary-row"><span>Plan</span><b id="sum-name">—</b></div>
+          <div class="summary-row"><span class="muted" id="sum-note"></span></div>
+          <div class="summary-total"><span>Total <small class="muted" id="sum-per"></small></span><b id="sum-total">—</b></div>
+          <button class="btn btn-primary btn-block" type="submit" id="pay-btn">Continue to secure payment →</button>
+          <div class="form-status" id="order-status" role="status" aria-live="polite"></div>
+          <div class="notice" id="invoice-note" hidden>We'll review your order and email you a secure Square invoice. No payment is taken today.</div>
+          <div class="secure">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            Secure checkout by Square. We never see your card.
+          </div>
+        </aside>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html"><span class="orb"></span>Undiluted</a>
+          <p style="margin-top:14px; max-width:320px;">Websites for small businesses and the moments that matter. Built for you, managed for you.</p>
+        </div>
+        <div>
+          <h4>Services</h4>
+          <ul>
+            <li><a href="index.html#pricing">Business websites</a></li>
+            <li><a href="index.html#pricing">Monthly plans</a></li>
+            <li><a href="index.html#pricing">Event pages</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Company</h4>
+          <ul>
+            <li><a href="portfolio.html">Templates</a></li>
+            <li><a href="index.html#faq">FAQ</a></li>
+            <li><a href="index.html#contact">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Get started</h4>
+          <ul>
+            <li><a href="order.html">Order online</a></li>
+            <li><a href="order.html?plan=basic-plan">Start a monthly plan</a></li>
+            <li><a href="terms-and-services.html">Terms &amp; privacy</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; <span data-year>2026</span> Undiluted. All rights reserved.</span>
+        <span>Payments securely processed by Square.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

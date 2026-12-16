@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emma &amp; Liam — Our Wedding</title>
+<meta name="description" content="Join us to celebrate the wedding of Emma &amp; Liam. Details, schedule, travel and RSVP.">
+<script>if (window.self !== window.top) document.documentElement.classList.add("in-frame");</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant:ital,wght@0,400;0,500;0,600;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root { --sage:#8a9a7b; --sage-d:#5f6f52; --ivory:#fbf8f2; --paper:#f4efe6; --ink:#2f332b; --gold:#b89b63; --line:#e3dccf; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:Lato, system-ui, sans-serif; font-weight:300; color:var(--ink); background:var(--ivory); line-height:1.8; text-align:center; }
+  h1,h2,h3 { font-family:Cormorant, Georgia, serif; font-weight:500; margin:0 0 .4em; line-height:1.1; }
+  a { color:var(--sage-d); }
+  .wrap { width:min(980px, 100% - 40px); margin-inline:auto; }
+  .script { font-family:"Pinyon Script", cursive; font-weight:400; }
+  nav { position:sticky; top:0; z-index:10; background:rgba(251,248,242,.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+  nav ul { display:flex; justify-content:center; flex-wrap:wrap; gap:6px 34px; list-style:none; margin:0; padding:18px 10px; }
+  nav a { text-decoration:none; letter-spacing:.22em; text-transform:uppercase; font-size:.75rem; color:var(--ink); }
+  nav a:hover { color:var(--gold); }
+  .hero { min-height:92vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:80px 20px; position:relative; overflow:hidden;
+    background:
+      radial-gradient(circle at 0% 0%, rgba(138,154,123,.25), transparent 40%),
+      radial-gradient(circle at 100% 100%, rgba(184,155,99,.2), transparent 40%),
+      var(--ivory); }
+  .leaf { position:absolute; width:260px; opacity:.5; }
+  .leaf.l1 { top:-20px; left:-40px; transform:rotate(20deg); }
+  .leaf.l2 { bottom:-30px; right:-40px; transform:rotate(200deg); }
+  .hero small { letter-spacing:.35em; text-transform:uppercase; font-size:.78rem; color:var(--sage-d); }
+  .hero h1 { font-size:clamp(4rem, 13vw, 9rem); color:var(--ink); margin:20px 0 6px; line-height:1; }
+  .hero h1 span { color:var(--gold); font-size:.6em; vertical-align:middle; }
+  .hero .date { font-family:Cormorant, serif; font-size:clamp(1.4rem, 3vw, 2rem); letter-spacing:.12em; margin:10px 0 4px; }
+  .hero .place { letter-spacing:.2em; text-transform:uppercase; font-size:.85rem; color:var(--sage-d); }
+  .count { display:flex; gap:clamp(14px, 4vw, 40px); justify-content:center; margin-top:44px; }
+  .count div { min-width:70px; }
+  .count b { display:block; font-family:Cormorant, serif; font-weight:500; font-size:clamp(2.2rem, 5vw, 3.2rem); line-height:1; }
+  .count span { letter-spacing:.2em; text-transform:uppercase; font-size:.7rem; color:var(--sage-d); }
+  .btn { display:inline-block; margin-top:44px; padding:15px 40px; border:1px solid var(--ink); color:var(--ink); text-decoration:none; letter-spacing:.25em; text-transform:uppercase; font-size:.75rem; transition:.2s; background:none; cursor:pointer; font-family:inherit; }
+  .btn:hover, .btn-solid { background:var(--ink); color:var(--ivory); }
+  section { padding:110px 0; }
+  .alt { background:var(--paper); }
+  .title { margin-bottom:50px; }
+  .title .script { font-size:clamp(2.8rem, 6vw, 4rem); color:var(--gold); display:block; line-height:1; }
+  .title h2 { font-size:clamp(1rem, 2vw, 1.2rem); letter-spacing:.35em; text-transform:uppercase; font-family:Lato, sans-serif; font-weight:400; margin-top:10px; }
+  .divider { width:80px; height:1px; background:var(--gold); margin:24px auto 0; }
+  .story { display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:center; text-align:left; }
+  @media (max-width:760px){ .story { grid-template-columns:1fr; text-align:center; } }
+  .photo { aspect-ratio:4/5; border-radius:200px 200px 0 0; background:linear-gradient(170deg, #cfd7c5, var(--sage) 55%, var(--sage-d)); position:relative; }
+  .photo::after { content:""; position:absolute; inset:14px; border:1px solid rgba(255,255,255,.6); border-radius:190px 190px 0 0; }
+  .story p { font-size:1.05rem; }
+  .timeline { max-width:560px; margin:0 auto; position:relative; }
+  .timeline::before { content:""; position:absolute; left:50%; top:0; bottom:0; width:1px; background:var(--line); }
+  .ev { display:grid; grid-template-columns:1fr 40px 1fr; align-items:center; margin-bottom:34px; }
+  .ev .t { font-family:Cormorant, serif; font-size:1.5rem; text-align:right; }
+  .ev .d { width:14px; height:14px; border-radius:50%; background:var(--gold); margin:auto; box-shadow:0 0 0 6px var(--paper); position:relative; }
+  .ev .w { text-align:left; }
+  .ev .w b { display:block; font-family:Cormorant, serif; font-size:1.35rem; font-weight:600; }
+  .ev .w small { color:#7b7f74; }
+  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+  @media (max-width:760px){ .cards { grid-template-columns:1fr; } }
+  .card { background:#fff; border:1px solid var(--line); padding:36px 28px; }
+  .card h3 { font-size:1.6rem; }
+  .card p { margin:0 0 6px; }
+  .card a { letter-spacing:.15em; text-transform:uppercase; font-size:.72rem; }
+  .faq { max-width:680px; margin:0 auto; text-align:left; }
+  .faq details { border-bottom:1px solid var(--line); padding:18px 4px; }
+  .faq summary { cursor:pointer; font-family:Cormorant, serif; font-size:1.35rem; list-style:none; display:flex; justify-content:space-between; }
+  .faq summary::after { content:"+"; color:var(--gold); }
+  .faq details[open] summary::after { content:"–"; }
+  .faq p { margin:10px 0 0; }
+  .memory { max-width:640px; margin:0 auto; }
+  .memory .candle { font-size:2.2rem; margin-bottom:10px; }
+  .people { display:flex; justify-content:center; gap:44px; flex-wrap:wrap; margin-top:34px; }
+  .people div { width:150px; }
+  .people .ph { width:120px; height:120px; border-radius:50%; margin:0 auto 14px; background:linear-gradient(160deg, #e7e2d8, #b9b2a3); filter:grayscale(1); box-shadow:0 0 0 6px var(--ivory), 0 0 0 7px var(--line); }
+  .people b { display:block; font-family:Cormorant, serif; font-size:1.3rem; font-weight:500; }
+  .people small { color:#8b8f84; letter-spacing:.12em; }
+  .rsvp form { max-width:540px; margin:0 auto; display:grid; gap:16px; text-align:left; }
+  .rsvp label { letter-spacing:.18em; text-transform:uppercase; font-size:.72rem; color:var(--sage-d); }
+  .rsvp input, .rsvp select, .rsvp textarea { width:100%; padding:14px 0; border:0; border-bottom:1px solid #c9c1b2; background:transparent; font:inherit; font-size:1.05rem; color:var(--ink); }
+  .rsvp input:focus, .rsvp select:focus, .rsvp textarea:focus { outline:none; border-color:var(--gold); }
+  .radio { display:flex; gap:24px; flex-wrap:wrap; padding-top:6px; }
+  .radio label { display:flex; gap:8px; align-items:center; text-transform:none; letter-spacing:0; font-size:1rem; color:var(--ink); }
+  .radio input { width:auto; accent-color:var(--sage-d); }
+  .rsvp .btn { justify-self:center; margin-top:16px; }
+  .thanks { font-family:Cormorant, serif; font-size:1.6rem; }
+  footer { padding:60px 0 90px; }
+  footer .script { font-size:3rem; color:var(--gold); }
+  footer small { display:block; color:#9a9d93; margin-top:20px; font-size:.8rem; }
+  .und-demo { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:9999; background:#0b0d12; color:#fff; font:500 13px/1.4 system-ui, sans-serif; padding:10px 18px; border-radius:999px; box-shadow:0 10px 30px rgba(0,0,0,.35); white-space:nowrap; }
+  .und-demo a { color:#ffc23d; text-decoration:none; font-weight:600; }
+  .in-frame .und-demo { display:none; }
+  @media (max-width:760px){ .und-demo { white-space:normal; width:calc(100% - 32px); text-align:center; } }
+</style>
+</head>
+<body>
+<nav><ul>
+  <li><a href="#story">Our story</a></li>
+  <li><a href="#schedule">Schedule</a></li>
+  <li><a href="#travel">Travel</a></li>
+  <li><a href="#memory">In memory</a></li>
+  <li><a href="#faq">Q &amp; A</a></li>
+  <li><a href="#rsvp">RSVP</a></li>
+</ul></nav>
+
+<header class="hero">
+  <svg class="leaf l1" viewBox="0 0 200 200" fill="none" stroke="#8a9a7b" stroke-width="1.5"><path d="M20 180C60 120 100 80 180 20"/><path d="M60 130c-20-10-30-30-25-50 20 5 32 25 25 50zM90 100c-15-15-18-38-8-55 17 12 22 35 8 55zM120 75c-8-20 0-40 15-52 10 18 5 40-15 52zM75 120c20-12 42-10 58 2-16 14-40 14-58-2zM105 92c20-8 40-2 52 12-18 10-40 6-52-12z"/></svg>
+  <svg class="leaf l2" viewBox="0 0 200 200" fill="none" stroke="#8a9a7b" stroke-width="1.5"><path d="M20 180C60 120 100 80 180 20"/><path d="M60 130c-20-10-30-30-25-50 20 5 32 25 25 50zM90 100c-15-15-18-38-8-55 17 12 22 35 8 55zM120 75c-8-20 0-40 15-52 10 18 5 40-15 52zM75 120c20-12 42-10 58 2-16 14-40 14-58-2zM105 92c20-8 40-2 52 12-18 10-40 6-52-12z"/></svg>
+  <small>Together with their families</small>
+  <h1 class="script">Emma <span>&amp;</span> Liam</h1>
+  <div class="date" id="wedding-date">Saturday · September 12</div>
+  <div class="place">The Old Orchard · Anytown</div>
+  <div class="count" id="countdown" data-date="09-12T15:00:00">
+    <div><b data-u="d">0</b><span>Days</span></div>
+    <div><b data-u="h">0</b><span>Hours</span></div>
+    <div><b data-u="m">0</b><span>Minutes</span></div>
+    <div><b data-u="s">0</b><span>Seconds</span></div>
+  </div>
+  <a class="btn" href="#rsvp">Kindly RSVP</a>
+</header>
+
+<section id="story">
+  <div class="wrap">
+    <div class="title"><span class="script">Our story</span><h2>How it began</h2><div class="divider"></div></div>
+    <div class="story">
+      <div class="photo" role="img" aria-label="Photo of the couple"></div>
+      <div>
+        <p>We met on a rainy Tuesday when Liam held the door at the coffee shop and Emma stole his umbrella. He's been trying to get it back ever since.</p>
+        <p>Six years, two cities and one very patient dog later, he finally asked a different question on the beach where we had our first trip together. She said yes before he finished.</p>
+        <p>We can't wait to celebrate with the people who made our story what it is. That's you.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="schedule">
+  <div class="wrap">
+    <div class="title"><span class="script">The day</span><h2>Schedule</h2><div class="divider"></div></div>
+    <div class="timeline">
+      <div class="ev"><div class="t">3:00 pm</div><div class="d"></div><div class="w"><b>Ceremony</b><small>Orchard lawn</small></div></div>
+      <div class="ev"><div class="t">4:00 pm</div><div class="d"></div><div class="w"><b>Cocktail hour</b><small>The garden terrace</small></div></div>
+      <div class="ev"><div class="t">5:30 pm</div><div class="d"></div><div class="w"><b>Dinner</b><small>The barn</small></div></div>
+      <div class="ev"><div class="t">7:30 pm</div><div class="d"></div><div class="w"><b>First dance &amp; party</b><small>Dancing shoes required</small></div></div>
+      <div class="ev" style="margin-bottom:0;"><div class="t">11:30 pm</div><div class="d"></div><div class="w"><b>Send-off</b><small>Sparklers by the gate</small></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="travel">
+  <div class="wrap">
+    <div class="title"><span class="script">Getting there</span><h2>Travel &amp; stay</h2><div class="divider"></div></div>
+    <div class="cards">
+      <div class="card"><h3>The venue</h3><p>The Old Orchard<br>1200 Orchard Road, Anytown</p><a href="https://www.google.com/maps" target="_blank" rel="noopener">Get directions</a></div>
+      <div class="card"><h3>Where to stay</h3><p>A block of rooms is held at the Harbourview Inn under "Emma &amp; Liam" until August 1.</p><a href="#">Book a room</a></div>
+      <div class="card"><h3>Parking</h3><p>Free parking on site. A shuttle runs back to the inn at 10pm and midnight.</p><a href="#faq">More info</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="memory">
+  <div class="wrap memory">
+    <div class="title"><span class="script">In loving memory</span><h2>Forever with us</h2><div class="divider"></div></div>
+    <div class="candle" aria-hidden="true">🕯️</div>
+    <p>Some of the people we love most can't be with us on our day. We'll be saving them a seat, and we carry them in our hearts as we begin this new chapter.</p>
+    <div class="people">
+      <div><div class="ph" role="img" aria-label="Photo"></div><b>Grandma Rose</b><small>1938 – 2021</small></div>
+      <div><div class="ph" role="img" aria-label="Photo"></div><b>Uncle James</b><small>1960 – 2023</small></div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="title"><span class="script">Questions</span><h2>Q &amp; A</h2><div class="divider"></div></div>
+    <div class="faq">
+      <details><summary>What should I wear?</summary><p>Garden formal. The ceremony is on grass, so block heels or flats are a good idea.</p></details>
+      <details><summary>Can I bring a plus one?</summary><p>If your invitation includes a guest, their name will be on it. We're keeping things small. Thank you for understanding!</p></details>
+      <details><summary>Are kids welcome?</summary><p>We love your little ones, but this will be an adults-only celebration.</p></details>
+      <details><summary>Do you have a registry?</summary><p>Your presence is the best gift. If you'd like to give something, we've set up a honeymoon fund.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="rsvp alt" id="rsvp">
+  <div class="wrap">
+    <div class="title"><span class="script">Will you join us?</span><h2>RSVP</h2><div class="divider"></div><p style="margin-top:22px;">Please reply by August 1.</p></div>
+    <form id="rsvp-form">
+      <div><label for="r-name">Full name(s)</label><input id="r-name" name="name" required></div>
+      <div><label for="r-email">Email</label><input id="r-email" name="email" type="email" required></div>
+      <div><label>Attending?</label>
+        <div class="radio">
+          <label><input type="radio" name="attending" value="yes" required> Joyfully accepts</label>
+          <label><input type="radio" name="attending" value="no"> Regretfully declines</label>
+        </div>
+      </div>
+      <div><label for="r-guests">Number of guests</label><select id="r-guests" name="guests"><option>1</option><option>2</option></select></div>
+      <div><label for="r-diet">Dietary needs</label><input id="r-diet" name="dietary" placeholder="Vegetarian, allergies…"></div>
+      <div><label for="r-note">A note for the couple</label><textarea id="r-note" name="note" rows="2"></textarea></div>
+      <button class="btn btn-solid" type="submit">Send RSVP</button>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="script">E &amp; L</div>
+  <p>We can't wait to celebrate with you.</p>
+  <small>Made with love by <a href="../index.html">Undiluted</a></small>
+</footer>
+
+<div class="und-demo">Demo template by <a href="../index.html">Undiluted</a> · names &amp; details are placeholders · <a href="../order.html?plan=event-premium&amp;template=wedding">Use this design →</a></div>
+
+<script>
+  // Countdown: data-date is "MM-DDTHH:MM:SS" (rolls to next year if passed)
+  // or a full ISO date like "2027-09-12T15:00:00".
+  (function () {
+    const el = document.getElementById("countdown");
+    const raw = el.dataset.date;
+    let target;
+    if (/^\d{4}-/.test(raw)) target = new Date(raw);
+    else {
+      const y = new Date().getFullYear();
+      target = new Date(y + "-" + raw);
+      if (target < new Date()) target = new Date(y + 1 + "-" + raw);
+    }
+    document.getElementById("wedding-date").textContent =
+      target.toLocaleDateString("en-CA", { weekday: "long", month: "long", day: "numeric", year: "numeric" }).replace(",", " ·");
+    const set = (u, v) => (el.querySelector('[data-u="' + u + '"]').textContent = v);
+    function tick() {
+      let s = Math.max(0, Math.floor((target - new Date()) / 1000));
+      set("d", Math.floor(s / 86400)); s %= 86400;
+      set("h", Math.floor(s / 3600)); s %= 3600;
+      set("m", Math.floor(s / 60));
+      set("s", s % 60);
+    }
+    tick(); setInterval(tick, 1000);
+  })();
+
+  // RSVP: set ENDPOINT to a Formspree URL to receive replies by email.
+  const ENDPOINT = "";
+  document.getElementById("rsvp-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const data = Object.fromEntries(new FormData(f));
+    if (ENDPOINT) {
+      try {
+        await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ _subject: "RSVP: " + data.name, ...data }) });
+      } catch (_) {}
+    }
+    f.innerHTML = '<p class="thanks">' + (data.attending === "yes" ? "Thank you! We can't wait to see you there. 🤍" : "Thank you for letting us know. You'll be missed. 🤍") + "</p>";
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greenway Lawn &amp; Garden — Lawn Care, Landscaping &amp; Snow Removal</title>
+<meta name="description" content="Weekly lawn care, landscaping, spring and fall cleanups, and winter snow removal. Free estimates.">
+<script>if (window.self !== window.top) document.documentElement.classList.add("in-frame");</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --forest:#163a24; --leaf:#2f7d46; --lime:#b6e35a; --mint:#eef6ea; --soil:#3b2f25; --line:#d9e6d3; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:Outfit, system-ui, sans-serif; color:var(--forest); background:#fff; line-height:1.6; font-size:17px; }
+  h1,h2,h3 { line-height:1.05; margin:0 0 .45em; letter-spacing:-.02em; }
+  a { color:inherit; }
+  .wrap { width:min(1160px, 100% - 40px); margin-inline:auto; }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:15px 28px; border-radius:14px; font-weight:600; text-decoration:none; transition:transform .15s; }
+  .btn:hover { transform:translateY(-2px); }
+  .btn-lime { background:var(--lime); color:var(--forest); }
+  .btn-white { background:#fff; color:var(--forest); }
+  .btn-ghost { border:2px solid rgba(255,255,255,.35); color:#fff; }
+  header { position:absolute; inset:0 0 auto; z-index:5; color:#fff; }
+  nav { display:flex; align-items:center; justify-content:space-between; height:84px; }
+  .logo { display:flex; align-items:center; gap:10px; font-weight:800; font-size:1.3rem; text-decoration:none; }
+  .logo span { width:38px; height:38px; border-radius:12px 2px 12px 2px; background:var(--lime); display:grid; place-items:center; color:var(--forest); }
+  nav ul { display:flex; gap:30px; list-style:none; margin:0; padding:0; font-weight:500; }
+  nav ul a { text-decoration:none; opacity:.85; }
+  nav ul a:hover { opacity:1; }
+  @media (max-width:860px){ nav ul { display:none; } }
+  .hero { background:
+      radial-gradient(ellipse 80% 50% at 50% 115%, #3c8f4f 0 60%, transparent 61%),
+      radial-gradient(ellipse 60% 40% at 15% 110%, #2f7d46 0 60%, transparent 61%),
+      radial-gradient(ellipse 60% 40% at 90% 112%, #276b3b 0 60%, transparent 61%),
+      linear-gradient(180deg, #0f2a19, var(--forest) 60%, #1f4d2f);
+    color:#fff; padding:170px 0 180px; text-align:center; position:relative; overflow:hidden; }
+  .hero small { display:inline-block; background:rgba(182,227,90,.15); color:var(--lime); border:1px solid rgba(182,227,90,.4); padding:6px 16px; border-radius:999px; font-weight:500; margin-bottom:22px; }
+  .hero h1 { font-size:clamp(2.8rem, 7vw, 5.4rem); font-weight:800; max-width:900px; margin-inline:auto; }
+  .hero h1 em { font-style:normal; color:var(--lime); }
+  .hero p { font-size:1.2rem; opacity:.85; max-width:600px; margin:0 auto 34px; }
+  .ctas { display:flex; justify-content:center; gap:14px; flex-wrap:wrap; }
+  .stats { position:relative; margin-top:-70px; z-index:2; }
+  .stats .wrap { background:#fff; border-radius:22px; box-shadow:0 30px 60px -30px rgba(22,58,36,.4); display:grid; grid-template-columns:repeat(4,1fr); padding:30px; gap:20px; text-align:center; }
+  .stats b { display:block; font-size:2rem; font-weight:800; color:var(--leaf); }
+  @media (max-width:760px){ .stats .wrap { grid-template-columns:1fr 1fr; } }
+  section { padding:96px 0; }
+  .head { max-width:620px; margin-bottom:48px; }
+  .head.c { text-align:center; margin-inline:auto; }
+  .head small { color:var(--leaf); font-weight:700; letter-spacing:.12em; text-transform:uppercase; font-size:.8rem; }
+  .head h2 { font-size:clamp(2rem, 4vw, 3rem); font-weight:800; margin-top:8px; }
+  .head p { color:#4e6b57; }
+  .seasons { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+  @media (max-width:960px){ .seasons { grid-template-columns:1fr 1fr; } }
+  @media (max-width:560px){ .seasons { grid-template-columns:1fr; } }
+  .season { border-radius:20px; padding:28px; background:var(--mint); border:1px solid var(--line); }
+  .season .em { font-size:2rem; }
+  .season h3 { font-size:1.35rem; margin:12px 0 10px; }
+  .season ul { margin:0; padding-left:1.1em; color:#3f5c47; }
+  .season.winter { background:#eef3fa; border-color:#d6e1ef; }
+  .season.fall { background:#fbf1e6; border-color:#f0dcc3; }
+  .season.summer { background:#f4fae6; border-color:#e1efc0; }
+  .plans { background:var(--forest); color:#fff; }
+  .plans .head p { color:#a9c3b0; }
+  .plan-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+  @media (max-width:900px){ .plan-grid { grid-template-columns:1fr; } }
+  .plan { background:#1d4a2e; border-radius:22px; padding:32px; border:1px solid #2b5e3d; display:flex; flex-direction:column; }
+  .plan.hot { background:var(--lime); color:var(--forest); border-color:var(--lime); }
+  .plan .price { font-size:2.8rem; font-weight:800; line-height:1; margin:14px 0 4px; }
+  .plan .price small { font-size:1rem; font-weight:500; opacity:.7; }
+  .plan ul { list-style:none; padding:0; margin:20px 0 28px; display:grid; gap:10px; flex:1; }
+  .plan li::before { content:"✓  "; font-weight:700; color:var(--lime); }
+  .plan.hot li::before { color:var(--forest); }
+  .plan .btn { justify-content:center; }
+  .plan.hot .btn { background:var(--forest); color:#fff; }
+  .ba { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  @media (max-width:900px){ .ba { grid-template-columns:1fr; } }
+  .ba-card { border-radius:20px; overflow:hidden; border:1px solid var(--line); }
+  .ba-img { display:grid; grid-template-columns:1fr 1fr; aspect-ratio:16/9; }
+  .ba-img div { display:flex; align-items:flex-end; padding:10px; font-size:.75rem; font-weight:700; color:#fff; letter-spacing:.08em; text-transform:uppercase; }
+  .before { background:repeating-linear-gradient(115deg, #a39b6c 0 6px, #8c855a 6px 12px); }
+  .after { background:repeating-linear-gradient(90deg, #3c8f4f 0 18px, #48a05c 18px 36px); }
+  .ba-card p { margin:0; padding:16px 20px; font-weight:500; }
+  .estimate .wrap { display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; background:var(--mint); border-radius:28px; padding:56px; }
+  @media (max-width:900px){ .estimate .wrap { grid-template-columns:1fr; padding:32px; } }
+  .f { display:grid; gap:12px; }
+  .f input, .f select { width:100%; padding:14px 16px; border-radius:12px; border:1.5px solid var(--line); font:inherit; background:#fff; }
+  .f input:focus, .f select:focus { outline:none; border-color:var(--leaf); }
+  .f button { border:0; cursor:pointer; font:inherit; justify-content:center; }
+  footer { background:var(--forest); color:#a9c3b0; padding:32px 0; font-size:.9rem; }
+  footer .wrap { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+  footer a { color:#fff; }
+  .und-demo { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:9999; background:#0b0d12; color:#fff; font:500 13px/1.4 system-ui, sans-serif; padding:10px 18px; border-radius:999px; box-shadow:0 10px 30px rgba(0,0,0,.35); white-space:nowrap; }
+  .und-demo a { color:#ffc23d; text-decoration:none; font-weight:600; }
+  .in-frame .und-demo { display:none; }
+  @media (max-width:760px){ .und-demo { white-space:normal; width:calc(100% - 32px); text-align:center; } }
+</style>
+</head>
+<body>
+<header>
+  <nav class="wrap">
+    <a class="logo" href="#"><span>🌿</span>Greenway</a>
+    <ul>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#plans">Plans</a></li>
+      <li><a href="#work">Our work</a></li>
+      <li><a href="#estimate">Free estimate</a></li>
+    </ul>
+    <a class="btn btn-lime" href="tel:+15555550166" style="padding:11px 20px;">(555) 555-0166</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <small>🌱 Now booking spring cleanups</small>
+    <h1>The best lawn on the street, <em>without lifting a finger.</em></h1>
+    <p>Weekly mowing, landscaping, seasonal cleanups and snow removal. One local crew looking after your yard all year.</p>
+    <div class="ctas">
+      <a class="btn btn-lime" href="#estimate">Get a free estimate</a>
+      <a class="btn btn-ghost" href="#plans">See plans</a>
+    </div>
+  </div>
+</section>
+
+<div class="stats"><div class="wrap">
+  <div><b>400+</b>yards cared for</div>
+  <div><b>12</b>years local</div>
+  <div><b>24h</b>estimate turnaround</div>
+  <div><b>100%</b>satisfaction promise</div>
+</div></div>
+
+<section id="services">
+  <div class="wrap">
+    <div class="head c"><small>Year-round care</small><h2>Every season, covered.</h2><p>Book one service or let us handle the whole year.</p></div>
+    <div class="seasons">
+      <div class="season"><div class="em">🌷</div><h3>Spring</h3><ul><li>Yard cleanup &amp; debris removal</li><li>Aeration &amp; overseeding</li><li>Garden bed prep &amp; mulch</li></ul></div>
+      <div class="season summer"><div class="em">☀️</div><h3>Summer</h3><ul><li>Weekly mowing &amp; edging</li><li>Hedge &amp; shrub trimming</li><li>Fertilizing &amp; weed control</li></ul></div>
+      <div class="season fall"><div class="em">🍂</div><h3>Fall</h3><ul><li>Leaf removal</li><li>Final cut &amp; winterizing</li><li>Bulb planting</li></ul></div>
+      <div class="season winter"><div class="em">❄️</div><h3>Winter</h3><ul><li>Driveway snow clearing</li><li>Walkway shovelling</li><li>Salting &amp; sanding</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="plans" id="plans">
+  <div class="wrap">
+    <div class="head c"><small style="color:var(--lime);">Plans</small><h2>Simple seasonal pricing.</h2><p>Typical prices for an average-sized yard. Final quote after a free visit.</p></div>
+    <div class="plan-grid">
+      <div class="plan"><h3>Mow &amp; Go</h3><div class="price">$45<small> /visit</small></div><ul><li>Weekly or bi-weekly mowing</li><li>Edging &amp; trimming</li><li>Clippings blown clean</li></ul><a class="btn btn-white" href="#estimate">Choose</a></div>
+      <div class="plan hot"><h3>Full Season</h3><div class="price">$189<small> /month</small></div><ul><li>Everything in Mow &amp; Go</li><li>Spring &amp; fall cleanups</li><li>Fertilizer program</li><li>Hedge trimming twice a season</li></ul><a class="btn" href="#estimate">Most popular</a></div>
+      <div class="plan"><h3>Snow Pass</h3><div class="price">$399<small> /winter</small></div><ul><li>Driveway clearing after 5cm</li><li>Front walk &amp; steps</li><li>Salt on request</li></ul><a class="btn btn-white" href="#estimate">Choose</a></div>
+    </div>
+  </div>
+</section>
+
+<section id="work">
+  <div class="wrap">
+    <div class="head"><small>Before &amp; after</small><h2>See the difference.</h2></div>
+    <div class="ba">
+      <div class="ba-card"><div class="ba-img"><div class="before">Before</div><div class="after">After</div></div><p>Overgrown backyard → fresh sod &amp; edging</p></div>
+      <div class="ba-card"><div class="ba-img"><div class="before">Before</div><div class="after">After</div></div><p>Patchy front lawn → overseeded &amp; thick</p></div>
+      <div class="ba-card"><div class="ba-img"><div class="before">Before</div><div class="after">After</div></div><p>Bare beds → mulch, shrubs &amp; perennials</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="estimate" id="estimate">
+  <div class="wrap">
+    <div>
+      <div class="head" style="margin-bottom:16px;"><small>Free estimate</small><h2>Tell us about your yard.</h2></div>
+      <p style="color:#4e6b57;">We'll stop by, take a look and send you a written price within 24 hours. No obligation, no pushy sales.</p>
+      <p><b>📞 <a href="tel:+15555550166">(555) 555-0166</a></b><br>✉️ <a href="mailto:hello@example.com">hello@example.com</a></p>
+    </div>
+    <form class="f" onsubmit="event.preventDefault(); this.innerHTML='<h3>Thanks! 🌿</h3><p>We\'ll be in touch within 24 hours to book your free visit.</p>';">
+      <input placeholder="Your name" required autocomplete="name">
+      <input type="tel" placeholder="Phone" required autocomplete="tel">
+      <input placeholder="Street address" autocomplete="street-address">
+      <select required><option value="">Service interested in</option><option>Weekly lawn care</option><option>Full season plan</option><option>Spring / fall cleanup</option><option>Landscaping project</option><option>Snow removal</option></select>
+      <button class="btn btn-lime" type="submit" style="background:var(--forest); color:#fff;">Request free estimate</button>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="y"></span> Greenway Lawn &amp; Garden · Fully insured</span>
+    <span>Website by <a href="../index.html">Undiluted</a></span>
+  </div>
+</footer>
+
+<div class="und-demo">Demo template by <a href="../index.html">Undiluted</a> · names &amp; details are placeholders · <a href="../order.html?plan=business-launch&amp;template=landscaping">Use this design →</a></div>
+<script>document.getElementById("y").textContent = new Date().getFullYear();</script>
+</body>
+</html>

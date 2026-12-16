@@ -254,7 +254,7 @@
     // add-ons
     $("#addon-options").innerHTML = S.addons
       .map(
-        (a, i) => `<label class="check" data-for="${esc((a.for || []).join(" "))}"><input type="checkbox" name="addons" value="${esc(a.name)} (${esc(a.price)})" id="addon-${i}">
+        (a, i) => `<label class="check" data-for="${esc([].concat(a.for || []).join(" "))}"><input type="checkbox" name="addons" value="${esc(a.name)} (${esc(a.price)})" id="addon-${i}">
           <span>${esc(a.name)}</span><b>${esc(a.price)}</b></label>`
       )
       .join("");
@@ -302,19 +302,21 @@
       $("#sum-monthly-row").hidden = !isBuild;
       $("#sum-monthly").textContent = mp ? `${mp.name} · ${money(mp.price)}/mo` : "None";
       $("#sum-total").textContent = money(p.price);
-      $("#sum-label").textContent = p.squareLink ? "Due today" : "Total (invoiced)";
+      $("#sum-label").textContent = p.squareLink ? "Due today" : "Plan total (invoiced)";
       $("#sum-per").textContent = isMonthly(p) ? "per month" : "";
       $("#sum-later").textContent = mp
         ? `Then ${money(mp.price)}/month once your site is live. We'll send the Square subscription link at launch.`
         : "";
-      // only offer add-ons that fit this plan; untick any that no longer apply
+      // only offer add-ons that fit this plan. Hide + disable the rest (disabled
+      // boxes aren't submitted) but keep their tick, so switching plans and
+      // back doesn't lose the customer's choices.
       $$("#addon-options .check").forEach((el) => {
         const f = el.dataset.for.split(" ").filter(Boolean);
         const ok = !f.length || f.includes(p.id) || f.includes(p.group);
         el.hidden = !ok;
-        if (!ok) $("input", el).checked = false;
+        $("input", el).disabled = !ok;
       });
-      const picked = $$("#addon-options input:checked").map((i) => i.value.replace(/ \(.*\)$/, ""));
+      const picked = $$("#addon-options input:checked:not(:disabled)").map((i) => i.value.replace(/ \(.*\)$/, ""));
       $("#sum-addons-row").hidden = !picked.length;
       $("#sum-addons").textContent = picked.join(", ") + (picked.length ? " (invoiced)" : "");
 

@@ -136,7 +136,8 @@ window.SITE = {
 
   /* ---- Add-ons (shown under pricing, quoted manually) ----
      for: which plans can pick it on the order page:
-     a group ("business", "event") or plan ids. Leave out = all plans. */
+     a list of groups ("business", "event") and/or plan ids,
+     e.g. for: ["business"]. Leave out = all plans. */
   addons: [
     { name: "Extra page", price: "$75" },
     { name: "Simple logo", price: "$150", for: ["business"] },

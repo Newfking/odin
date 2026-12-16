@@ -73,7 +73,7 @@
         <div class="price-note">${esc(p.note)}</div>
         <ul class="features">${p.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
         <a class="btn ${p.featured ? "btn-primary" : "btn-ghost"} btn-block" href="order.html?plan=${p.billing === "month" ? "business-launch&monthly=" + p.id : p.id}">
-          ${p.billing === "month" ? "Start " + esc(p.name) : "Get started"}
+          ${p.billing === "month" ? "New site + " + esc(p.name) : "Get started"}
         </a>
       </article>`;
   }
@@ -247,7 +247,7 @@
     // add-ons
     $("#addon-options").innerHTML = S.addons
       .map(
-        (a, i) => `<label class="check"><input type="checkbox" name="addons" value="${esc(a.name)} (${esc(a.price)})" id="addon-${i}">
+        (a, i) => `<label class="check" data-for="${esc((a.for || []).join(" "))}"><input type="checkbox" name="addons" value="${esc(a.name)} (${esc(a.price)})" id="addon-${i}">
           <span>${esc(a.name)}</span><b>${esc(a.price)}</b></label>`
       )
       .join("");
@@ -295,10 +295,18 @@
       $("#sum-monthly-row").hidden = !isBuild;
       $("#sum-monthly").textContent = mp ? `${mp.name} · ${money(mp.price)}/mo` : "None";
       $("#sum-total").textContent = money(p.price);
-      $("#sum-per").textContent = isMonthly(p) ? "then monthly" : "";
+      $("#sum-label").textContent = p.squareLink ? "Due today" : "Total (invoiced)";
+      $("#sum-per").textContent = isMonthly(p) ? "per month" : "";
       $("#sum-later").textContent = mp
         ? `Then ${money(mp.price)}/month once your site is live. We'll send the Square subscription link at launch.`
         : "";
+      // only offer add-ons that fit this plan; untick any that no longer apply
+      $$("#addon-options .check").forEach((el) => {
+        const f = el.dataset.for.split(" ").filter(Boolean);
+        const ok = !f.length || f.includes(p.id) || f.includes(p.group);
+        el.hidden = !ok;
+        if (!ok) $("input", el).checked = false;
+      });
       const picked = $$("#addon-options input:checked").map((i) => i.value.replace(/ \(.*\)$/, ""));
       $("#sum-addons-row").hidden = !picked.length;
       $("#sum-addons").textContent = picked.join(", ") + (picked.length ? " (invoiced)" : "");

@@ -131,14 +131,16 @@ window.SITE = {
     },
   ],
 
-  /* ---- Add-ons (shown under pricing, quoted manually) ---- */
+  /* ---- Add-ons (shown under pricing, quoted manually) ----
+     for: which plans can pick it on the order page:
+     a group ("business", "event") or plan ids. Leave out = all plans. */
   addons: [
     { name: "Extra page", price: "$75" },
-    { name: "Simple logo", price: "$150" },
-    { name: "Online booking setup", price: "$100" },
+    { name: "Simple logo", price: "$150", for: ["business"] },
+    { name: "Online booking setup", price: "$100", for: ["business"] },
     { name: "QR code + printable sign", price: "$80" },
-    { name: "Custom domain for an Event Page", price: "$30/yr" },
-    { name: "Extra edits beyond Care Plan", price: "$50/hr" },
+    { name: "Custom domain for an Event Page", price: "$30/yr", for: ["event-basic"] },
+    { name: "Extra edits beyond Care Plan", price: "$50/hr", for: ["business"] },
   ],
 
   /* ---- Templates (portfolio page) ----------------------

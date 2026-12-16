@@ -35,9 +35,8 @@
   @media (max-width:860px){ nav ul { display:none; } }
   /* hero */
   .hero { background:
-      linear-gradient(90deg, var(--navy) 35%, rgba(15,29,51,.75) 70%, rgba(15,29,51,.4)),
-      repeating-linear-gradient(90deg, #22385e 0 2px, transparent 2px 80px),
-      repeating-linear-gradient(0deg, #22385e 0 2px, transparent 2px 80px),
+      linear-gradient(90deg, var(--navy) 30%, rgba(15,29,51,.82) 60%, rgba(15,29,51,.55)),
+      url(../images/templates/contractor-hero.jpg) center/cover,
       var(--navy-2);
     color:#fff; padding:96px 0 120px; }
   .hero .wrap { display:grid; grid-template-columns:1.2fr .8fr; gap:48px; align-items:center; }
@@ -81,10 +80,11 @@
   .job { aspect-ratio:4/3; border-radius:12px; position:relative; overflow:hidden; color:#fff; display:flex; align-items:flex-end; padding:16px; font-weight:700; }
   .job::before { content:""; position:absolute; inset:0; z-index:0; }
   .job span { position:relative; z-index:1; background:rgba(15,29,51,.75); padding:6px 12px; border-radius:6px; font-size:.88rem; }
-  .j1 { background:linear-gradient(135deg,#8aa0bd,#3b4f6e); }
-  .j2 { background:linear-gradient(135deg,#d9b38c,#8a5a35); }
-  .j3 { background:linear-gradient(135deg,#9fb8a5,#476655); }
-  .j4 { background:linear-gradient(135deg,#c9c2b8,#6f675d); }
+  .job { background-size:cover !important; background-position:center !important; }
+  .j1 { background:url(../images/templates/contractor-hero.jpg); }
+  .j2 { background:url(../images/templates/contractor-kitchen.jpg); }
+  .j3 { background:url(../images/templates/contractor-bath.jpg); }
+  .j4 { background:url(../images/templates/contractor-electrical.jpg); }
   .reviews { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
   @media (max-width:900px){ .reviews { grid-template-columns:1fr; } }
   .rev { border:1px solid var(--line); border-radius:14px; padding:26px; }
@@ -182,7 +182,7 @@
       </ul>
     </div>
     <div class="jobs">
-      <div class="job j1"><span>Basement finish</span></div>
+      <div class="job j1"><span>Full home renovation</span></div>
       <div class="job j2"><span>Kitchen remodel</span></div>
       <div class="job j3"><span>Ensuite bathroom</span></div>
       <div class="job j4"><span>Panel upgrade</span></div>

@@ -46,6 +46,16 @@
           <div class="order-block">
             <h2 class="step-label"><span>1</span>Choose your plan</h2>
             <div id="plan-options"></div>
+
+            <div id="monthly-choice" class="business-only" style="margin-top:26px;">
+              <div class="plan-group-title">Pick your monthly plan <span style="text-transform:none; letter-spacing:0; font-weight:400;">(starts when your site goes live)</span></div>
+              <div class="plan-options" id="monthly-options"></div>
+            </div>
+
+            <div style="margin-top:26px;">
+              <div class="plan-group-title">Add-ons <span style="text-transform:none; letter-spacing:0; font-weight:400;">(optional, invoiced separately)</span></div>
+              <div class="addon-checks" id="addon-options"></div>
+            </div>
           </div>
 
           <div class="order-block">
@@ -147,7 +157,10 @@
           <h3>Order summary</h3>
           <div class="summary-row"><span>Plan</span><b id="sum-name">—</b></div>
           <div class="summary-row"><span class="muted" id="sum-note"></span></div>
-          <div class="summary-total"><span>Total <small class="muted" id="sum-per"></small></span><b id="sum-total">—</b></div>
+          <div class="summary-row" id="sum-monthly-row"><span>Monthly</span><b id="sum-monthly">—</b></div>
+          <div class="summary-row" id="sum-addons-row" hidden><span>Add-ons</span><b id="sum-addons" style="text-align:right;">—</b></div>
+          <div class="summary-total"><span>Due today <small class="muted" id="sum-per"></small></span><b id="sum-total">—</b></div>
+          <p class="muted" id="sum-later" style="font-size:.85rem; margin:-10px 0 18px;"></p>
           <button class="btn btn-primary btn-block" type="submit" id="pay-btn">Continue to secure payment →</button>
           <div class="form-status" id="order-status" role="status" aria-live="polite"></div>
           <div class="notice" id="invoice-note" hidden>We'll review your order and email you a secure Square invoice. No payment is taken today.</div>
@@ -194,7 +207,7 @@
       </div>
       <div class="footer-bottom">
         <span>&copy; <span data-year>2026</span> Undiluted. All rights reserved.</span>
-        <span>Payments securely processed by Square.</span>
+        <span class="ca"><svg class="flag" viewBox="0 0 100 50" role="img" aria-label="Canadian flag"><rect width="100" height="50" fill="#fff"/><rect width="25" height="50" fill="#d52b1e"/><rect x="75" width="25" height="50" fill="#d52b1e"/><polygon transform="translate(30 5) scale(.4)" fill="#d52b1e" points="50,5 56,18 63,14 60,36 72,24 75,30 88,27 84,40 92,44 70,60 73,68 53,65 52,92 48,92 47,65 27,68 30,60 8,44 16,40 12,27 25,30 28,24 40,36 37,14 44,18"/></svg>Proudly Canadian · Payments securely processed by Square.</span>
       </div>
     </div>
   </footer>

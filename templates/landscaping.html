@@ -31,10 +31,8 @@
   nav ul a:hover { opacity:1; }
   @media (max-width:860px){ nav ul { display:none; } }
   .hero { background:
-      radial-gradient(ellipse 80% 50% at 50% 115%, #3c8f4f 0 60%, transparent 61%),
-      radial-gradient(ellipse 60% 40% at 15% 110%, #2f7d46 0 60%, transparent 61%),
-      radial-gradient(ellipse 60% 40% at 90% 112%, #276b3b 0 60%, transparent 61%),
-      linear-gradient(180deg, #0f2a19, var(--forest) 60%, #1f4d2f);
+      linear-gradient(180deg, rgba(15,42,25,.88), rgba(22,58,36,.7) 55%, rgba(22,58,36,.92)),
+      url(../images/templates/landscape-hero.jpg) center/cover;
     color:#fff; padding:170px 0 180px; text-align:center; position:relative; overflow:hidden; }
   .hero small { display:inline-block; background:rgba(182,227,90,.15); color:var(--lime); border:1px solid rgba(182,227,90,.4); padding:6px 16px; border-radius:999px; font-weight:500; margin-bottom:22px; }
   .hero h1 { font-size:clamp(2.8rem, 7vw, 5.4rem); font-weight:800; max-width:900px; margin-inline:auto; }
@@ -80,7 +78,10 @@
   .ba-img { display:grid; grid-template-columns:1fr 1fr; aspect-ratio:16/9; }
   .ba-img div { display:flex; align-items:flex-end; padding:10px; font-size:.75rem; font-weight:700; color:#fff; letter-spacing:.08em; text-transform:uppercase; }
   .before { background:repeating-linear-gradient(115deg, #a39b6c 0 6px, #8c855a 6px 12px); }
-  .after { background:repeating-linear-gradient(90deg, #3c8f4f 0 18px, #48a05c 18px 36px); }
+  .after { background:#3c8f4f center/cover; }
+  .ba-card:nth-child(1) .after { background-image:url(../images/templates/landscape-1.jpg); }
+  .ba-card:nth-child(2) .after { background-image:url(../images/templates/landscape-2.jpg); }
+  .ba-card:nth-child(3) .after { background-image:url(../images/templates/landscape-3.jpg); }
   .ba-card p { margin:0; padding:16px 20px; font-weight:500; }
   .estimate .wrap { display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; background:var(--mint); border-radius:28px; padding:56px; }
   @media (max-width:900px){ .estimate .wrap { grid-template-columns:1fr; padding:32px; } }

@@ -39,12 +39,7 @@
   .hero h1 em { color:var(--clay); font-style:italic; }
   .hero p { font-size:1.15rem; color:var(--roast); max-width:500px; margin:0 0 30px; }
   .ctas { display:flex; gap:14px; flex-wrap:wrap; }
-  .hero-art { position:relative; aspect-ratio: 4/5; border-radius:200px 200px 24px 24px; overflow:hidden;
-    background:
-      radial-gradient(circle at 50% 42%, #f3e2cc 0 18%, transparent 18.5%),
-      radial-gradient(circle at 50% 42%, #6b4226 0 22%, transparent 22.5%),
-      radial-gradient(circle at 50% 42%, #fffaf3 0 27%, transparent 27.5%),
-      linear-gradient(160deg, #d98a5c, #a5532d 60%, #6d3318); }
+  .hero-art { position:relative; aspect-ratio: 4/5; border-radius:200px 200px 24px 24px; overflow:hidden; background:#6b4226 url(../images/templates/cafe-hero.jpg) 55% center/cover; }
   .hero-art::after { content:"Fresh roasted every Tuesday"; position:absolute; left:20px; right:20px; bottom:20px; background:var(--paper); border-radius:16px; padding:16px 18px; font-family:Fraunces, serif; font-size:1.1rem; text-align:center; }
   @media (max-width:860px){ .hero .wrap { grid-template-columns:1fr; } .hero-art { max-width:380px; } }
   /* strip */
@@ -65,9 +60,7 @@
   /* about */
   .about .wrap { display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:center; }
   @media (max-width:860px){ .about .wrap { grid-template-columns:1fr; } }
-  .about-art { aspect-ratio:1; border-radius:24px; background:
-      repeating-linear-gradient(45deg, rgba(255,255,255,.06) 0 12px, transparent 12px 24px),
-      linear-gradient(135deg, var(--sage), #4f5b41); display:grid; place-items:center; color:var(--cream); font-family:Fraunces, serif; font-size:1.6rem; text-align:center; padding:40px; }
+  .about-art { aspect-ratio:1; border-radius:24px; background:linear-gradient(180deg, rgba(43,29,20,0) 40%, rgba(43,29,20,.85)), url(../images/templates/cafe-interior.jpg) center/cover; display:flex; align-items:flex-end; color:var(--cream); font-family:Fraunces, serif; font-size:1.6rem; padding:34px; line-height:1.2; }
   .about p { color:var(--roast); font-size:1.08rem; }
   .quote { border-left:3px solid var(--clay); padding-left:18px; font-family:Fraunces, serif; font-size:1.25rem; margin:28px 0 0; }
   .quote small { display:block; font-family:Inter, sans-serif; font-size:.88rem; color:#8a7563; margin-top:6px; }

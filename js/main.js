@@ -72,7 +72,7 @@
         <div class="price"><span class="amount">${money(p.price)}</span><span class="per">${per(p)}</span></div>
         <div class="price-note">${esc(p.note)}</div>
         <ul class="features">${p.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
-        <a class="btn ${p.featured ? "btn-primary" : "btn-ghost"} btn-block" href="order.html?plan=${p.id}">
+        <a class="btn ${p.featured ? "btn-primary" : "btn-ghost"} btn-block" href="order.html?plan=${p.billing === "month" ? "business-launch&monthly=" + p.id : p.id}">
           ${p.billing === "month" ? "Start " + esc(p.name) : "Get started"}
         </a>
       </article>`;
@@ -209,29 +209,46 @@
   const order = $("#order-form");
   if (order) {
     const params = new URLSearchParams(location.search);
-    const optWrap = $("#plan-options");
-    const groups = [
-      ["business", "For businesses"],
-      ["event", "For events"],
-    ];
-    optWrap.innerHTML = groups
-      .map(
-        ([g, label]) =>
-          `<div class="plan-group-title">${label}</div><div class="plan-options">` +
-          S.plans
-            .filter((p) => p.group === g)
-            .map(
-              (p) => `
+    const isMonthly = (p) => p.billing === "month";
+    const option = (p, name, extraDesc) => `
           <div class="plan-option">
-            <input type="radio" name="plan" id="plan-${p.id}" value="${p.id}" required>
-            <label for="plan-${p.id}">
+            <input type="radio" name="${name}" id="${name}-${p.id}" value="${p.id}" required>
+            <label for="${name}-${p.id}">
               <div class="po-top"><span class="po-name">${esc(p.name)}</span><span class="po-price">${money(p.price)}${per(p)}</span></div>
-              <div class="po-desc">${esc(p.note)}</div>
+              <div class="po-desc">${esc(extraDesc || p.note)}</div>
             </label>
-          </div>`
-            )
-            .join("") +
-          `</div>`
+          </div>`;
+    const groups = [
+      ["New business website", (p) => p.group === "business" && !isMonthly(p)],
+      ["Already have a site with us? Monthly plan only", (p) => p.group === "business" && isMonthly(p)],
+      ["For events", (p) => p.group === "event"],
+    ];
+    $("#plan-options").innerHTML = groups
+      .map(([label, fn]) => {
+        const list = S.plans.filter(fn);
+        return list.length
+          ? `<div class="plan-group-title">${label}</div><div class="plan-options">${list.map((p) => option(p, "plan")).join("")}</div>`
+          : "";
+      })
+      .join("");
+
+    // monthly plan picker shown with a new website
+    const monthlyPlans = S.plans.filter((p) => p.group === "business" && isMonthly(p));
+    $("#monthly-options").innerHTML =
+      monthlyPlans.map((p) => option(p, "monthly", p.tagline)).join("") +
+      `<div class="plan-option">
+         <input type="radio" name="monthly" id="monthly-none" value="none">
+         <label for="monthly-none">
+           <div class="po-top"><span class="po-name">No monthly plan</span><span class="po-price">$0</span></div>
+           <div class="po-desc">I'll host it myself. You'll get the finished site files.</div>
+         </label>
+       </div>`;
+
+    // add-ons
+    $("#addon-options").innerHTML = S.addons
+      .map(
+        (a, i) => `<label class="check"><input type="checkbox" name="addons" value="${esc(a.name)} (${esc(a.price)})" id="addon-${i}">
+          <span>${esc(a.name)}</span><b>${esc(a.price)}</b></label>`
       )
       .join("");
 
@@ -249,30 +266,43 @@
 
     const initial = planById(params.get("plan")) ? params.get("plan") : "business-launch";
     $(`#plan-${initial}`).checked = true;
+    const m = params.get("monthly");
+    const mEl = $(`#monthly-${m && planById(m) ? m : monthlyPlans[0] ? monthlyPlans[0].id : "none"}`);
+    if (mEl) mEl.checked = true;
     if (params.get("template") && tplSelect) tplSelect.value = params.get("template");
 
-    const sumName = $("#sum-name");
-    const sumNote = $("#sum-note");
-    const sumTotal = $("#sum-total");
-    const sumPer = $("#sum-per");
     const payBtn = $("#pay-btn");
     const invoiceNote = $("#invoice-note");
 
+    function toggle(sel, show) {
+      $$(sel).forEach((el) => {
+        el.hidden = !show;
+        $$("input,select,textarea", el).forEach((i) => (i.disabled = !show));
+      });
+    }
+
     function update() {
       const p = planById(order.plan.value);
-      sumName.textContent = p.name;
-      sumNote.textContent = p.note;
-      sumTotal.textContent = money(p.price);
-      sumPer.textContent = per(p) ? per(p).replace("/", "per ") : "one-time";
       const isEvent = p.group === "event";
-      $$(".event-only").forEach((el) => {
-        el.hidden = !isEvent;
-        $$("input,select,textarea", el).forEach((i) => (i.disabled = !isEvent));
-      });
-      $$(".business-only").forEach((el) => {
-        el.hidden = isEvent;
-        $$("input,select,textarea", el).forEach((i) => (i.disabled = isEvent));
-      });
+      const isBuild = p.group === "business" && !isMonthly(p);
+      toggle(".event-only", isEvent);
+      toggle(".business-only", !isEvent);
+      toggle("#monthly-choice", isBuild);
+
+      const mp = isBuild ? planById(order.monthly.value) : null;
+      $("#sum-name").textContent = p.name;
+      $("#sum-note").textContent = p.note;
+      $("#sum-monthly-row").hidden = !isBuild;
+      $("#sum-monthly").textContent = mp ? `${mp.name} · ${money(mp.price)}/mo` : "None";
+      $("#sum-total").textContent = money(p.price);
+      $("#sum-per").textContent = isMonthly(p) ? "then monthly" : "";
+      $("#sum-later").textContent = mp
+        ? `Then ${money(mp.price)}/month once your site is live. We'll send the Square subscription link at launch.`
+        : "";
+      const picked = $$("#addon-options input:checked").map((i) => i.value.replace(/ \(.*\)$/, ""));
+      $("#sum-addons-row").hidden = !picked.length;
+      $("#sum-addons").textContent = picked.join(", ") + (picked.length ? " (invoiced)" : "");
+
       if (tplSelect) {
         $$("option[data-group]", tplSelect).forEach((o) => (o.hidden = o.dataset.group !== p.group));
         const sel = tplSelect.selectedOptions[0];
@@ -281,9 +311,7 @@
       payBtn.textContent = p.squareLink ? `Continue to secure payment →` : `Send my order`;
       invoiceNote.hidden = !!p.squareLink;
     }
-    order.addEventListener("change", (e) => {
-      if (e.target.name === "plan") update();
-    });
+    order.addEventListener("change", update);
     update();
 
     order.addEventListener("submit", async (e) => {
@@ -292,9 +320,13 @@
       const data = formData(order);
       if (data._gotcha) return;
       const p = planById(data.plan);
+      const mp = data.monthly && data.monthly !== "none" ? planById(data.monthly) : null;
       const ref = "UND-" + Date.now().toString(36).toUpperCase().slice(-6);
       data.order_ref = ref;
       data.plan_name = `${p.name} — ${money(p.price)}${per(p)}`;
+      if (p.group === "business" && !isMonthly(p)) data.monthly_plan = mp ? `${mp.name} — ${money(mp.price)}/month from launch` : "None (self-hosting)";
+      delete data.monthly;
+      data.addons = new FormData(order).getAll("addons").join(", ") || "None";
       payBtn.classList.add("is-loading");
       setStatus(status, "Saving your details…");
 
@@ -303,7 +335,7 @@
       } catch (_) {}
 
       try {
-        const how = await send(data, `New order ${ref}: ${p.name} — ${data.business || data.event_name || data.name}`);
+        const how = await send(data, `New order ${ref}: ${p.name}${mp ? " + " + mp.name : ""} — ${data.business || data.event_name || data.name}`);
         if (p.squareLink) {
           setStatus(status, "Taking you to Square to pay securely…", "ok");
           // small delay so a mailto hand-off can open first

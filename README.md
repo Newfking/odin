@@ -38,7 +38,9 @@ For each plan in `js/config.js`:
 1. Square Dashboard → **Online Checkout** (or *Payment links*) → **Create link**.
 2. **One-time plans** (`business-launch`, `event-basic`, `event-premium`):
    choose *Collect a payment / sell an item*, set the name and price.
-   **Basic Plan** (`basic-plan`) and **Care Plan** (`care-plan`): choose *Subscription*, $40 and $120 monthly.
+   **Basic Plan** (`basic-plan`) and **Care Plan** (`care-plan`): choose *Subscription*, $60 and $120 monthly.
+   A new website order pays the $700 link; the customer's chosen monthly plan is recorded in the
+   order email. Send them that plan's subscription link when the site launches.
 3. Under checkout options, turn on **Ask for buyer's name, email & phone**.
 4. Set **Redirect after checkout** to `https://undiluted.ca/thanks.html`.
 5. Copy the link (e.g. `https://square.link/u/AbC123`) and paste it into that plan's `squareLink`.
@@ -59,7 +61,7 @@ automatically. Remember to update the matching Square link's price too.
 1. Copy the closest template, e.g. `templates/cafe.html` → a new repo/folder for the client.
 2. Delete the `<div class="und-demo">…</div>` banner at the bottom.
 3. Swap the name, colours (`:root` variables at the top of the `<style>`), text, hours, phone and address.
-4. Replace the CSS gradient "photo" blocks with real `<img>` tags or `background: url(...)`.
+4. Swap the demo photos (in `images/templates/`, from Pexels, see `CREDITS.md`) for the client's own photos.
 5. For quote / RSVP forms, set the form's `ENDPOINT` (or `onsubmit`) to the client's own Formspree form.
 6. Host on GitHub Pages / Netlify / Cloudflare Pages (all free) and point the client's domain at it.
 7. Register the client's domain (in their name) and point it at the host.

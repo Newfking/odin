@@ -61,6 +61,7 @@ body::before {
     radial-gradient(800px 600px at -10% 20%, rgba(62,224,255,.08), transparent 60%);
 }
 
+[hidden] { display: none !important; }
 img { max-width: 100%; display: block; }
 a { color: var(--aqua); text-decoration: none; }
 a:hover { color: #fff; }
@@ -333,6 +334,35 @@ p { margin: 0 0 1em; }
 .icon.gold { background: rgba(255, 194, 61, .12); color: var(--gold); }
 .icon.ember { background: rgba(255, 122, 26, .12); color: var(--ember); }
 .icon svg { width: 24px; height: 24px; }
+
+/* ---------- Canada ---------- */
+.flag { width: 30px; height: 15px; border-radius: 2px; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(255,255,255,.15); }
+.ca { display: inline-flex; align-items: center; gap: 8px; }
+.hero-points li.ca::before { content: none; }
+.canada {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 48px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  padding: 48px;
+  background:
+    radial-gradient(500px 260px at 0% 50%, rgba(213, 43, 30, .16), transparent 70%),
+    var(--surface);
+}
+.canada-flag .flag { width: 100%; height: auto; aspect-ratio: 2 / 1; border-radius: 10px; box-shadow: 0 20px 50px -15px rgba(213,43,30,.55); }
+.canada h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.canada .lead { margin-bottom: 24px; }
+.canada-points { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; }
+.canada-points li { border-left: 2px solid #d52b1e; padding-left: 14px; }
+.canada-points b { display: block; }
+.canada-points span { color: var(--muted); font-size: .93rem; }
+@media (max-width: 860px) {
+  .canada { grid-template-columns: 1fr; padding: 32px 24px; gap: 28px; }
+  .canada-flag { max-width: 200px; }
+  .canada-points { grid-template-columns: 1fr; }
+}
 
 /* ---------- Pricing ---------- */
 .price-tabs {
@@ -684,6 +714,17 @@ p { margin: 0 0 1em; }
   margin-top: 16px;
 }
 .event-only[hidden], .business-only[hidden] { display: none; }
+.addon-checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.addon-checks .check {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  align-items: center;
+  color: var(--text);
+}
+.addon-checks .check b { margin-left: auto; color: var(--gold); white-space: nowrap; }
+.addon-checks .check input { margin-top: 0; }
 
 /* ---------- Simple page (terms / thanks) ---------- */
 .page-hero { padding: 72px 0 32px; }

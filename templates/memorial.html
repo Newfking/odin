@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Celebrating the Life of Margaret "Peggy" Collins</title>
+<meta name="description" content="Service details, life story, photo memories and a guestbook to share condolences for Margaret Collins.">
+<script>if (window.self !== window.top) document.documentElement.classList.add("in-frame");</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --slate:#2f3a45; --dusk:#46566a; --mist:#eef1f4; --paper:#fbfbf9; --lav:#8f86a8; --line:#dfe3e8; --soft:#6b7684; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:"Source Sans 3", system-ui, sans-serif; font-weight:300; color:var(--slate); background:var(--paper); line-height:1.8; font-size:18px; }
+  h1,h2,h3 { font-family:"EB Garamond", Georgia, serif; font-weight:400; line-height:1.15; margin:0 0 .4em; }
+  a { color:var(--dusk); }
+  .wrap { width:min(900px, 100% - 40px); margin-inline:auto; }
+  nav { position:sticky; top:0; z-index:10; background:rgba(251,251,249,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+  nav ul { display:flex; justify-content:center; flex-wrap:wrap; gap:4px 30px; list-style:none; margin:0; padding:16px 10px; }
+  nav a { text-decoration:none; font-size:.85rem; letter-spacing:.14em; text-transform:uppercase; color:var(--soft); }
+  nav a:hover { color:var(--slate); }
+  .hero { text-align:center; padding:90px 20px 100px; background:linear-gradient(180deg, var(--mist), var(--paper)); }
+  .portrait { width:220px; height:270px; margin:0 auto 36px; border-radius:110px 110px 14px 14px; background:#8c96a3 url(../images/templates/memorial-portrait.jpg) 35% center/cover; box-shadow:0 0 0 10px #fff, 0 0 0 11px var(--line), 0 30px 60px -30px rgba(47,58,69,.5); }
+  .hero small { letter-spacing:.28em; text-transform:uppercase; font-size:.8rem; color:var(--lav); }
+  .hero h1 { font-size:clamp(2.6rem, 7vw, 4.4rem); margin:14px 0 6px; }
+  .hero h1 em { font-size:.55em; display:block; color:var(--soft); margin-top:4px; }
+  .years { font-family:"EB Garamond", serif; font-size:1.5rem; letter-spacing:.12em; color:var(--dusk); }
+  .verse { font-family:"EB Garamond", serif; font-style:italic; font-size:1.25rem; color:var(--soft); max-width:520px; margin:28px auto 0; }
+  section { padding:90px 0; }
+  .alt { background:var(--mist); }
+  .title { text-align:center; margin-bottom:44px; }
+  .title h2 { font-size:clamp(2rem, 4vw, 2.6rem); }
+  .title .line { width:60px; height:1px; background:var(--lav); margin:16px auto 0; }
+  .service { display:grid; grid-template-columns:repeat(2,1fr); gap:24px; }
+  @media (max-width:700px){ .service { grid-template-columns:1fr; } }
+  .svc { background:#fff; border:1px solid var(--line); border-radius:14px; padding:30px; text-align:center; }
+  .svc h3 { font-size:1.6rem; }
+  .svc p { margin:0 0 4px; }
+  .svc .when { font-weight:600; color:var(--dusk); }
+  .svc a { display:inline-block; margin-top:14px; font-size:.85rem; letter-spacing:.12em; text-transform:uppercase; }
+  .notice { text-align:center; margin-top:30px; color:var(--soft); }
+  .story p { font-size:1.08rem; }
+  .story p:first-of-type::first-letter { font-family:"EB Garamond", serif; float:left; font-size:3.6rem; line-height:.9; padding:6px 10px 0 0; color:var(--dusk); }
+  .survived { margin-top:30px; padding:22px 26px; border-left:3px solid var(--lav); background:var(--mist); border-radius:0 10px 10px 0; font-size:1rem; }
+  .photos { display:grid; grid-template-columns:2fr 1fr; grid-template-rows:220px 220px; gap:10px; }
+  @media (max-width:700px){ .photos { grid-template-columns:1fr 1fr; grid-template-rows:220px 160px; } .photos div:nth-child(1){ grid-column:span 2; grid-row:auto !important; } }
+  .photos div { border-radius:10px; background-size:cover; background-position:center; }
+  .photos div:nth-child(1){ grid-row:span 2; background-image:url(../images/templates/memorial-1.jpg); }
+  .photos div:nth-child(2){ background-image:url(../images/templates/memorial-2.jpg); }
+  .photos div:nth-child(3){ background-image:url(../images/templates/memorial-3.jpg); }
+  .photo-note { text-align:center; color:var(--soft); margin-top:20px; font-size:.95rem; }
+  .donate { text-align:center; max-width:620px; margin:0 auto; }
+  .donate .btn { margin-top:10px; }
+  .btn { display:inline-block; padding:14px 30px; border-radius:999px; background:var(--slate); color:#fff; text-decoration:none; font-weight:400; letter-spacing:.06em; border:0; cursor:pointer; font:inherit; }
+  .btn:hover { background:var(--dusk); }
+  .book form { display:grid; gap:14px; max-width:620px; margin:0 auto 50px; }
+  .book input, .book textarea { width:100%; padding:14px 16px; border:1px solid var(--line); border-radius:10px; font:inherit; background:#fff; color:var(--slate); }
+  .book input:focus, .book textarea:focus { outline:none; border-color:var(--lav); }
+  .book textarea { min-height:110px; resize:vertical; }
+  .book .btn { justify-self:center; }
+  .entries { display:grid; gap:16px; max-width:720px; margin:0 auto; }
+  .entry { background:#fff; border:1px solid var(--line); border-radius:12px; padding:22px 26px; }
+  .entry p { margin:0 0 8px; font-family:"EB Garamond", serif; font-size:1.15rem; font-style:italic; }
+  .entry small { color:var(--soft); font-weight:600; }
+  footer { text-align:center; padding:60px 20px 90px; color:var(--soft); font-size:.92rem; }
+  footer .dove { font-size:1.8rem; }
+  .und-demo { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:9999; background:#0b0d12; color:#fff; font:500 13px/1.4 system-ui, sans-serif; padding:10px 18px; border-radius:999px; box-shadow:0 10px 30px rgba(0,0,0,.35); white-space:nowrap; }
+  .und-demo a { color:#ffc23d; text-decoration:none; font-weight:600; }
+  .in-frame .und-demo { display:none; }
+  @media (max-width:760px){ .und-demo { white-space:normal; width:calc(100% - 32px); text-align:center; } }
+</style>
+</head>
+<body>
+<nav><ul>
+  <li><a href="#service">Service</a></li>
+  <li><a href="#story">Her story</a></li>
+  <li><a href="#memories">Memories</a></li>
+  <li><a href="#guestbook">Guestbook</a></li>
+</ul></nav>
+
+<header class="hero">
+  <div class="portrait" role="img" aria-label="Portrait of Margaret"></div>
+  <small>Celebrating the life of</small>
+  <h1>Margaret Anne Collins<em>"Peggy"</em></h1>
+  <div class="years">1941 · 2025</div>
+  <p class="verse">"What we have once enjoyed we can never lose. All that we love deeply becomes a part of us."</p>
+</header>
+
+<section id="service">
+  <div class="wrap">
+    <div class="title"><h2>Celebration of Life</h2><div class="line"></div></div>
+    <div class="service">
+      <div class="svc">
+        <h3>Visitation</h3>
+        <p class="when">Friday, 2:00 – 4:00 pm &amp; 7:00 – 9:00 pm</p>
+        <p>Harbourside Funeral Home<br>210 Water Street, Anytown</p>
+        <a href="https://www.google.com/maps" target="_blank" rel="noopener">Directions</a>
+      </div>
+      <div class="svc">
+        <h3>Celebration of Life</h3>
+        <p class="when">Saturday, 11:00 am</p>
+        <p>St. Andrew's Church Hall<br>45 Church Hill, Anytown</p>
+        <a href="https://www.google.com/maps" target="_blank" rel="noopener">Directions</a>
+      </div>
+    </div>
+    <p class="notice">Reception to follow in the hall. All are welcome.<br>Can't make it? <a href="#">Watch the livestream</a>.</p>
+  </div>
+</section>
+
+<section class="alt story" id="story">
+  <div class="wrap">
+    <div class="title"><h2>Her story</h2><div class="line"></div></div>
+    <p>Peggy was born in a small fishing town on the coast and never lost her love of salt air, strong tea and a good kitchen party. She trained as a nurse, and for thirty-four years she cared for her community with the same warmth she showed her own family.</p>
+    <p>She married her sweetheart, Frank, in 1963, and together they raised four children in a house that always had room for one more at the table. Her garden was the envy of the street, her blueberry grunt was legendary, and nobody ever left her door without a hug and something wrapped in tinfoil.</p>
+    <p>In her later years, Peggy found joy in her grandchildren, her church choir and her Thursday card games, which she won far more often than she'd admit. She faced her illness with grace and humour, and she passed peacefully, surrounded by family.</p>
+    <div class="survived">Peggy was predeceased by her beloved husband Frank. She leaves to mourn her children Susan, Michael, Karen and David, nine grandchildren, three great-grandchildren, and many dear friends.</div>
+  </div>
+</section>
+
+<section id="memories">
+  <div class="wrap">
+    <div class="title"><h2>Memories</h2><div class="line"></div></div>
+    <div class="photos"><div role="img" aria-label="Family photographs"></div><div role="img" aria-label="Old photos"></div><div role="img" aria-label="Photo album"></div></div>
+    <p class="photo-note">Have a photo of Peggy you'd like to share? Email it to the family at <a href="mailto:family@example.com">family@example.com</a>.</p>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap donate">
+    <div class="title" style="margin-bottom:20px;"><h2>In lieu of flowers</h2><div class="line"></div></div>
+    <p>The family kindly asks that donations be made to the local hospice that cared for Peggy so lovingly in her final weeks.</p>
+    <a class="btn" href="#">Make a donation</a>
+  </div>
+</section>
+
+<section class="book" id="guestbook">
+  <div class="wrap">
+    <div class="title"><h2>Guestbook</h2><div class="line"></div><p style="margin-top:18px; color:var(--soft);">Share a memory or a message of comfort for the family.</p></div>
+    <form id="book-form">
+      <input name="name" placeholder="Your name" required>
+      <textarea name="message" placeholder="Your message or a favourite memory…" required></textarea>
+      <button class="btn" type="submit">Sign the guestbook</button>
+    </form>
+    <div class="entries" id="entries">
+      <div class="entry"><p>"Peggy was my nurse when my first was born. I never forgot her kindness. Thinking of you all."</p><small>A friend from the hospital</small></div>
+      <div class="entry"><p>"Thursday cards won't be the same. She always let us think we had a chance."</p><small>The card club</small></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="dove" aria-hidden="true">🕊️</div>
+  <p>Forever in our hearts.</p>
+  <small>Memorial page by <a href="../index.html">Undiluted</a></small>
+</footer>
+
+<div class="und-demo">Demo template by <a href="../index.html">Undiluted</a> · names &amp; details are placeholders · <a href="../order.html?plan=event-premium&amp;template=memorial">Use this design →</a></div>
+
+<script>
+  // Guestbook: set ENDPOINT to a Formspree URL so the family receives each message.
+  // New entries appear on the page right away; add approved ones to the HTML to keep them.
+  const ENDPOINT = "";
+  document.getElementById("book-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const data = Object.fromEntries(new FormData(f));
+    if (ENDPOINT) { try { await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ _subject: "Guestbook: " + data.name, ...data }) }); } catch (_) {} }
+    const div = document.createElement("div");
+    div.className = "entry";
+    const p = document.createElement("p"); p.textContent = "“" + data.message + "”";
+    const s = document.createElement("small"); s.textContent = data.name;
+    div.append(p, s);
+    document.getElementById("entries").prepend(div);
+    f.reset();
+    f.querySelector("button").textContent = "Thank you, your message was shared";
+  });
+</script>
+</body>
+</html>

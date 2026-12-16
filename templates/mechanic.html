@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ironside Auto — Honest Car Repair &amp; Tires</title>
+<meta name="description" content="Honest auto repair, tires, brakes and oil changes. Upfront quotes, same-day service on most jobs.">
+<script>if (window.self !== window.top) document.documentElement.classList.add("in-frame");</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --black:#121314; --char:#1c1e21; --steel:#2a2d31; --red:#e3262f; --yellow:#ffcc00; --grey:#a8adb4; --light:#f3f4f5; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:Roboto, system-ui, sans-serif; color:var(--black); background:#fff; line-height:1.6; }
+  h1,h2,h3 { font-family:Oswald, Impact, sans-serif; text-transform:uppercase; line-height:1; margin:0 0 .4em; letter-spacing:.01em; }
+  a { color:inherit; }
+  .wrap { width:min(1160px, 100% - 40px); margin-inline:auto; }
+  .btn { display:inline-flex; align-items:center; gap:10px; padding:15px 26px; font-weight:700; text-decoration:none; text-transform:uppercase; letter-spacing:.05em; font-size:.95rem; border:0; cursor:pointer; font-family:inherit; clip-path:polygon(0 0, 100% 0, 96% 100%, 0 100%); padding-right:34px; }
+  .btn-red { background:var(--red); color:#fff; }
+  .btn-red:hover { background:#ff3a43; }
+  .btn-yellow { background:var(--yellow); color:var(--black); }
+  header { background:var(--black); color:#fff; position:sticky; top:0; z-index:10; border-bottom:3px solid var(--red); }
+  nav { display:flex; align-items:center; justify-content:space-between; height:74px; gap:20px; }
+  .logo { font-family:Oswald, sans-serif; font-weight:700; font-size:1.6rem; text-decoration:none; letter-spacing:.04em; display:flex; align-items:center; gap:10px; }
+  .logo i { color:var(--red); font-style:normal; }
+  nav ul { display:flex; gap:26px; list-style:none; margin:0; padding:0; font-weight:500; text-transform:uppercase; font-size:.9rem; }
+  nav ul a { text-decoration:none; color:var(--grey); }
+  nav ul a:hover { color:#fff; }
+  .tel { font-family:Oswald, sans-serif; font-size:1.3rem; text-decoration:none; color:var(--yellow); }
+  @media (max-width:880px){ nav ul { display:none; } }
+  .hero { background:
+      linear-gradient(100deg, var(--black) 35%, rgba(18,19,20,.78) 60%, rgba(18,19,20,.45)),
+      url(../images/templates/mechanic-hero.jpg) center/cover;
+    color:#fff; padding:100px 0 110px; position:relative; }
+  .hero .wrap { display:grid; grid-template-columns:1.3fr .7fr; gap:40px; align-items:center; }
+  .hero h1 { font-size:clamp(3rem, 7.5vw, 5.6rem); }
+  .hero h1 span { color:var(--red); }
+  .hero p { font-size:1.15rem; color:#cfd3d8; max-width:560px; margin:0 0 30px; }
+  .ctas { display:flex; gap:14px; flex-wrap:wrap; }
+  .badges { display:flex; gap:12px; flex-wrap:wrap; margin-top:34px; }
+  .badges span { border:1px solid #3a3e44; padding:8px 14px; font-size:.85rem; color:#cfd3d8; }
+  .hours-card { background:var(--char); border-top:4px solid var(--yellow); padding:28px; }
+  .hours-card h3 { font-size:1.5rem; color:var(--yellow); }
+  .hours-card ul { list-style:none; padding:0; margin:0 0 18px; }
+  .hours-card li { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--steel); color:#cfd3d8; }
+  .hours-card li.today { color:#fff; font-weight:700; }
+  .status { display:inline-flex; align-items:center; gap:8px; font-weight:700; }
+  .status b { width:10px; height:10px; border-radius:50%; background:#22c55e; box-shadow:0 0 10px #22c55e; }
+  .status.closed b { background:var(--red); box-shadow:0 0 10px var(--red); }
+  @media (max-width:880px){ .hero .wrap { grid-template-columns:1fr; } }
+  section { padding:90px 0; }
+  .head { margin-bottom:44px; }
+  .head small { color:var(--red); font-weight:700; letter-spacing:.14em; text-transform:uppercase; font-size:.8rem; }
+  .head h2 { font-size:clamp(2.2rem, 4.5vw, 3.4rem); margin-top:8px; }
+  .prices { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; background:var(--light); border:2px solid var(--light); }
+  @media (max-width:900px){ .prices { grid-template-columns:1fr 1fr; } }
+  @media (max-width:560px){ .prices { grid-template-columns:1fr; } }
+  .price { background:#fff; padding:28px; display:flex; flex-direction:column; }
+  .price .ic { font-size:2rem; }
+  .price h3 { font-size:1.4rem; margin:12px 0 6px; }
+  .price p { color:#5c6168; margin:0 0 16px; flex:1; }
+  .price .from { font-family:Oswald, sans-serif; font-size:1.8rem; color:var(--red); }
+  .price .from small { font-family:Roboto, sans-serif; font-size:.8rem; color:#5c6168; text-transform:uppercase; letter-spacing:.08em; margin-right:6px; }
+  .promise { background:var(--black); color:#fff; }
+  .promise .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:24px; }
+  @media (max-width:900px){ .promise .grid { grid-template-columns:1fr 1fr; } }
+  .promise .item { border-left:3px solid var(--yellow); padding-left:18px; }
+  .promise .item h3 { font-size:1.3rem; }
+  .promise .item p { color:var(--grey); margin:0; }
+  .book .wrap { display:grid; grid-template-columns:1fr 1fr; gap:48px; }
+  @media (max-width:880px){ .book .wrap { grid-template-columns:1fr; } }
+  .f { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .f .full { grid-column:1/-1; }
+  .f input, .f select, .f textarea { width:100%; padding:14px; border:2px solid #dfe2e6; font:inherit; background:var(--light); }
+  .f input:focus, .f select:focus, .f textarea:focus { outline:none; border-color:var(--red); background:#fff; }
+  .f textarea { min-height:90px; }
+  .map { min-height:260px; background:
+      linear-gradient(90deg, transparent 46%, #fff 46% 50%, transparent 50%),
+      linear-gradient(0deg, transparent 54%, #fff 54% 58%, transparent 58%),
+      #d9dde2; position:relative; margin-top:20px; }
+  .map span { position:absolute; left:48%; top:56%; transform:translate(-50%,-110%); background:var(--red); color:#fff; padding:8px 14px; font-weight:700; white-space:nowrap; }
+  footer { background:var(--black); color:var(--grey); padding:30px 0; font-size:.9rem; }
+  footer .wrap { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+  footer a { color:#fff; }
+  .call-bar { display:none; }
+  @media (max-width:760px){ .call-bar { display:flex; position:fixed; left:0; right:0; bottom:0; z-index:20; } .call-bar a { flex:1; justify-content:center; clip-path:none; padding:16px; } body { padding-bottom:56px; } }
+  .und-demo { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:9999; background:#0b0d12; color:#fff; font:500 13px/1.4 system-ui, sans-serif; padding:10px 18px; border-radius:999px; box-shadow:0 10px 30px rgba(0,0,0,.35); white-space:nowrap; }
+  .und-demo a { color:#ffc23d; text-decoration:none; font-weight:600; }
+  .in-frame .und-demo { display:none; }
+  @media (max-width:760px){ .und-demo { bottom:72px; white-space:normal; width:calc(100% - 32px); text-align:center; } }
+</style>
+</head>
+<body>
+<header>
+  <nav class="wrap">
+    <a class="logo" href="#">IRONSIDE <i>AUTO</i></a>
+    <ul>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#why">Why us</a></li>
+      <li><a href="#book">Book</a></li>
+    </ul>
+    <a class="tel" href="tel:+15555550199">(555) 555-0199</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Honest repairs.<br><span>Fair prices.</span></h1>
+      <p>Family-owned garage fixing cars, trucks and SUVs the right way. We show you the problem, give you the price, then fix it. No surprises on the bill.</p>
+      <div class="ctas">
+        <a class="btn btn-red" href="#book">Book a service</a>
+        <a class="btn btn-yellow" href="tel:+15555550199">Call the shop</a>
+      </div>
+      <div class="badges"><span>✔ Licensed technicians</span><span>✔ 12-month parts &amp; labour warranty</span><span>✔ All makes &amp; models</span></div>
+    </div>
+    <div class="hours-card">
+      <h3>Shop hours</h3>
+      <div class="status" id="status" style="margin-bottom:12px;"><b></b><span>Open now</span></div>
+      <ul id="hours">
+        <li data-day="1"><span>Monday</span><span>8am – 6pm</span></li>
+        <li data-day="2"><span>Tuesday</span><span>8am – 6pm</span></li>
+        <li data-day="3"><span>Wednesday</span><span>8am – 6pm</span></li>
+        <li data-day="4"><span>Thursday</span><span>8am – 6pm</span></li>
+        <li data-day="5"><span>Friday</span><span>8am – 5pm</span></li>
+        <li data-day="6"><span>Saturday</span><span>9am – 2pm</span></li>
+        <li data-day="0"><span>Sunday</span><span>Closed</span></li>
+      </ul>
+      <small style="color:var(--grey);">Tire season? Book early, spots fill fast.</small>
+    </div>
+  </div>
+</section>
+
+<section id="services">
+  <div class="wrap">
+    <div class="head"><small>Services &amp; pricing</small><h2>What we fix</h2></div>
+    <div class="prices">
+      <div class="price"><div class="ic">🛢️</div><h3>Oil change</h3><p>Synthetic blend, filter, fluid top-up and a free 20-point inspection.</p><div class="from"><small>from</small>$69</div></div>
+      <div class="price"><div class="ic">🛞</div><h3>Tire swap</h3><p>Seasonal changeover on rims, balanced and torqued. Storage available.</p><div class="from"><small>from</small>$80</div></div>
+      <div class="price"><div class="ic">🛑</div><h3>Brakes</h3><p>Pads, rotors and calipers. We'll show you the wear before we replace anything.</p><div class="from"><small>from</small>$189</div></div>
+      <div class="price"><div class="ic">🔍</div><h3>Diagnostics</h3><p>Check-engine light on? We'll find the cause and give you a written quote.</p><div class="from"><small>from</small>$99</div></div>
+      <div class="price"><div class="ic">❄️</div><h3>A/C &amp; heating</h3><p>Recharge, leak tests and heater core repairs to keep you comfortable.</p><div class="from"><small>from</small>$149</div></div>
+      <div class="price"><div class="ic">📋</div><h3>Safety inspection</h3><p>Provincial safety inspections for buying, selling or registering a vehicle.</p><div class="from"><small>from</small>$120</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="promise" id="why">
+  <div class="wrap">
+    <div class="head"><small>The Ironside promise</small><h2>Why drivers trust us</h2></div>
+    <div class="grid">
+      <div class="item"><h3>See it first</h3><p>We send photos of worn parts to your phone before any work.</p></div>
+      <div class="item"><h3>Price upfront</h3><p>Written quotes. The price we give is the price you pay.</p></div>
+      <div class="item"><h3>Same-day</h3><p>Most repairs are done the day you drop off.</p></div>
+      <div class="item"><h3>Warranty</h3><p>12 months or 20,000 km on parts and labour.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="book" id="book">
+  <div class="wrap">
+    <div>
+      <div class="head" style="margin-bottom:16px;"><small>Book a service</small><h2>Get on the schedule</h2></div>
+      <p style="color:#5c6168;">Send a request and we'll call or text to confirm a time, usually within the hour during shop hours.</p>
+      <p><b>Ironside Auto</b><br>77 Industrial Drive, Anytown<br><a href="tel:+15555550199">(555) 555-0199</a></p>
+      <div class="map"><span>Ironside Auto</span></div>
+    </div>
+    <form class="f" onsubmit="event.preventDefault(); this.innerHTML='<div class=full><h3>Request received ✔</h3><p>We&#39;ll call or text you shortly to confirm your appointment.</p></div>';">
+      <input name="name" placeholder="Name" required autocomplete="name">
+      <input name="phone" type="tel" placeholder="Phone" required autocomplete="tel">
+      <input name="vehicle" placeholder="Year / make / model" class="full" required>
+      <select name="service" required class="full"><option value="">Service needed</option><option>Oil change</option><option>Tire swap</option><option>Brakes</option><option>Diagnostics / check engine</option><option>A/C &amp; heating</option><option>Safety inspection</option><option>Something else</option></select>
+      <input name="date" type="date" aria-label="Preferred date">
+      <select name="time" aria-label="Preferred time"><option>Morning drop-off</option><option>Afternoon drop-off</option><option>I'll wait</option></select>
+      <textarea name="notes" class="full" placeholder="What's it doing? Noises, warning lights…"></textarea>
+      <button class="btn btn-red full" type="submit" style="justify-content:center;">Request appointment</button>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="y"></span> Ironside Auto · Family-owned</span>
+    <span>Website by <a href="../index.html">Undiluted</a></span>
+  </div>
+</footer>
+
+<div class="call-bar"><a class="btn btn-red" href="tel:+15555550199">📞 Call</a><a class="btn btn-yellow" href="#book">Book</a></div>
+<div class="und-demo">Demo template by <a href="../index.html">Undiluted</a> · names &amp; details are placeholders · <a href="../order.html?plan=business-launch&amp;template=mechanic">Use this design →</a></div>
+
+<script>
+  document.getElementById("y").textContent = new Date().getFullYear();
+  // Highlight today and show open/closed (hours like "8am – 6pm")
+  const now = new Date();
+  const li = document.querySelector('#hours li[data-day="' + now.getDay() + '"]');
+  const status = document.getElementById("status");
+  if (li) {
+    li.classList.add("today");
+    const m = li.lastElementChild.textContent.match(/(\d+)(am|pm)\s*–\s*(\d+)(am|pm)/);
+    const to24 = (h, ap) => (+h % 12) + (ap === "pm" ? 12 : 0);
+    const open = m && now.getHours() >= to24(m[1], m[2]) && now.getHours() < to24(m[3], m[4]);
+    if (!open) { status.classList.add("closed"); status.lastElementChild.textContent = "Closed now · request a booking below"; }
+  }
+</script>
+</body>
+</html>

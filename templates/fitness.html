@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forge Fitness — Small-Group Training &amp; Coaching</title>
+<meta name="description" content="Small-group strength classes, personal training and yoga. First class free.">
+<script>if (window.self !== window.top) document.documentElement.classList.add("in-frame");</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#0b0b0c; --card:#151517; --line:#26262a; --lime:#c6ff3d; --orange:#ff5a1f; --text:#f2f2f2; --muted:#9b9ba3; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:Manrope, system-ui, sans-serif; color:var(--text); background:var(--ink); line-height:1.6; }
+  h1,h2,h3 { font-family:Anton, Impact, sans-serif; font-weight:400; text-transform:uppercase; line-height:.95; margin:0 0 .4em; letter-spacing:.01em; }
+  a { color:inherit; }
+  .wrap { width:min(1160px, 100% - 40px); margin-inline:auto; }
+  .btn { display:inline-flex; align-items:center; gap:10px; padding:16px 28px; border-radius:6px; font-weight:800; text-decoration:none; text-transform:uppercase; letter-spacing:.06em; font-size:.9rem; border:0; cursor:pointer; font-family:inherit; transition:transform .15s; }
+  .btn:hover { transform:translateY(-2px); }
+  .btn-lime { background:var(--lime); color:var(--ink); }
+  .btn-line { border:2px solid var(--line); color:var(--text); }
+  .btn-line:hover { border-color:var(--lime); }
+  header { position:absolute; inset:0 0 auto; z-index:10; }
+  nav { display:flex; align-items:center; justify-content:space-between; height:84px; }
+  .logo { font-family:Anton, sans-serif; font-size:1.8rem; text-decoration:none; letter-spacing:.04em; }
+  .logo span { color:var(--lime); }
+  nav ul { display:flex; gap:30px; list-style:none; margin:0; padding:0; font-weight:700; text-transform:uppercase; font-size:.85rem; letter-spacing:.08em; }
+  nav ul a { text-decoration:none; color:var(--muted); }
+  nav ul a:hover { color:var(--text); }
+  @media (max-width:860px){ nav ul { display:none; } }
+  .hero { min-height:92vh; display:flex; align-items:center; padding:120px 0 80px; position:relative; overflow:hidden;
+    background:
+      linear-gradient(90deg, var(--ink) 25%, rgba(11,11,12,.75) 55%, rgba(11,11,12,.35)),
+      radial-gradient(500px 400px at 100% 100%, rgba(255,90,31,.25), transparent 70%),
+      url(../images/templates/fitness-hero.jpg) center/cover,
+      var(--ink); }
+  .hero::after { content:"FORGE"; position:absolute; right:-40px; bottom:-60px; font-family:Anton, sans-serif; font-size:clamp(10rem, 28vw, 24rem); color:transparent; -webkit-text-stroke:1px #222; line-height:1; pointer-events:none; }
+  .hero .wrap { position:relative; z-index:1; }
+  .tag { display:inline-block; background:var(--orange); color:#fff; font-weight:800; font-size:.8rem; letter-spacing:.12em; text-transform:uppercase; padding:6px 12px; border-radius:4px; margin-bottom:24px; }
+  .hero h1 { font-size:clamp(3.6rem, 10vw, 8rem); max-width:900px; }
+  .hero h1 span { color:var(--lime); }
+  .hero p { font-size:1.2rem; color:var(--muted); max-width:520px; margin:0 0 32px; }
+  .ctas { display:flex; gap:14px; flex-wrap:wrap; }
+  .stats { display:flex; gap:48px; margin-top:56px; flex-wrap:wrap; }
+  .stats b { display:block; font-family:Anton, sans-serif; font-size:2.6rem; font-weight:400; color:var(--lime); line-height:1; }
+  .stats span { color:var(--muted); font-size:.9rem; text-transform:uppercase; letter-spacing:.08em; }
+  section { padding:96px 0; }
+  .head { margin-bottom:44px; display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap; }
+  .head small { color:var(--lime); font-weight:800; letter-spacing:.14em; text-transform:uppercase; font-size:.8rem; }
+  .head h2 { font-size:clamp(2.6rem, 6vw, 4.4rem); margin:8px 0 0; }
+  .classes { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  @media (max-width:900px){ .classes { grid-template-columns:1fr; } }
+  .cls { background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .cls .img { height:200px; }
+  .cls .img { background-size:cover; background-position:center; }
+  .cls:nth-child(1) .img { background-image:url(../images/templates/fitness-strength.jpg); }
+  .cls:nth-child(2) .img { background-image:url(../images/templates/fitness-conditioning.jpg); }
+  .cls:nth-child(3) .img { background-image:url(../images/templates/fitness-yoga.jpg); }
+  .cls div:last-child { padding:24px; }
+  .cls h3 { font-size:1.9rem; }
+  .cls p { color:var(--muted); margin:0; }
+  .sched { background:#101012; }
+  .days { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:22px; }
+  .days button { background:var(--card); border:1px solid var(--line); color:var(--muted); padding:10px 18px; border-radius:6px; font:700 .85rem Manrope, sans-serif; text-transform:uppercase; letter-spacing:.06em; cursor:pointer; }
+  .days button[aria-pressed="true"] { background:var(--lime); color:var(--ink); border-color:var(--lime); }
+  .slots { display:grid; gap:10px; }
+  .slot { display:grid; grid-template-columns:110px 1fr auto; gap:20px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 20px; }
+  .slot b { font-family:Anton, sans-serif; font-weight:400; font-size:1.4rem; }
+  .slot small { color:var(--muted); display:block; }
+  .slot .spots { color:var(--lime); font-weight:700; font-size:.9rem; white-space:nowrap; }
+  @media (max-width:600px){ .slot { grid-template-columns:80px 1fr; } .slot .spots { grid-column:2; } }
+  .plans { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  @media (max-width:900px){ .plans { grid-template-columns:1fr; } }
+  .plan { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:32px; display:flex; flex-direction:column; }
+  .plan.hot { border:2px solid var(--lime); }
+  .plan h3 { font-size:1.8rem; }
+  .plan .p { font-family:Anton, sans-serif; font-size:3.4rem; line-height:1; }
+  .plan .p small { font-family:Manrope, sans-serif; font-size:1rem; color:var(--muted); }
+  .plan ul { list-style:none; padding:0; margin:20px 0 26px; display:grid; gap:10px; flex:1; color:#cfcfd4; }
+  .plan li::before { content:"→ "; color:var(--lime); font-weight:800; }
+  .plan .btn { justify-content:center; }
+  .trial { background:var(--lime); color:var(--ink); }
+  .trial .wrap { display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:center; }
+  @media (max-width:860px){ .trial .wrap { grid-template-columns:1fr; } }
+  .trial h2 { font-size:clamp(2.6rem, 6vw, 4.4rem); }
+  .trial form { display:grid; gap:12px; }
+  .trial input, .trial select { padding:16px; border-radius:6px; border:2px solid var(--ink); font:inherit; background:transparent; color:var(--ink); }
+  .trial input::placeholder { color:#3d4a1a; }
+  .trial .btn { background:var(--ink); color:var(--lime); justify-content:center; }
+  footer { padding:30px 0; color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); }
+  footer .wrap { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+  footer a { color:var(--text); }
+  .und-demo { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:9999; background:#fff; color:#0b0d12; font:500 13px/1.4 system-ui, sans-serif; padding:10px 18px; border-radius:999px; box-shadow:0 10px 30px rgba(0,0,0,.35); white-space:nowrap; }
+  .und-demo a { color:#b45309; text-decoration:none; font-weight:700; }
+  .in-frame .und-demo { display:none; }
+  @media (max-width:760px){ .und-demo { white-space:normal; width:calc(100% - 32px); text-align:center; } }
+</style>
+</head>
+<body>
+<header>
+  <nav class="wrap">
+    <a class="logo" href="#">FORGE<span>.</span></a>
+    <ul>
+      <li><a href="#classes">Classes</a></li>
+      <li><a href="#schedule">Schedule</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+    </ul>
+    <a class="btn btn-lime" href="#trial" style="padding:12px 20px;">Free class</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="tag">First class free</span>
+    <h1>Get strong.<br>Stay <span>consistent.</span></h1>
+    <p>Small-group strength training with real coaches who know your name. Max 10 people a class. Beginners very welcome.</p>
+    <div class="ctas">
+      <a class="btn btn-lime" href="#trial">Claim your free class</a>
+      <a class="btn btn-line" href="#schedule">See the schedule</a>
+    </div>
+    <div class="stats">
+      <div><b>10</b><span>Max per class</span></div>
+      <div><b>30+</b><span>Classes a week</span></div>
+      <div><b>5:30am</b><span>Earliest start</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="classes">
+  <div class="wrap">
+    <div class="head"><div><small>Classes</small><h2>Find your fit</h2></div></div>
+    <div class="classes">
+      <div class="cls"><div class="img"></div><div><h3>Strength</h3><p>Coached barbell and dumbbell work. Build real, lasting strength at your pace.</p></div></div>
+      <div class="cls"><div class="img"></div><div><h3>Conditioning</h3><p>Fast, sweaty intervals that build your engine. Every workout scales to you.</p></div></div>
+      <div class="cls"><div class="img"></div><div><h3>Mobility &amp; Yoga</h3><p>Stretch, breathe and recover. The perfect partner to lifting days.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sched" id="schedule">
+  <div class="wrap">
+    <div class="head"><div><small>Schedule</small><h2>This week</h2></div></div>
+    <div class="days" id="days"></div>
+    <div class="slots" id="slots"></div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="head"><div><small>Memberships</small><h2>Simple pricing</h2></div><p style="color:var(--muted); margin:0;">No sign-up fees. No contracts. Cancel anytime.</p></div>
+    <div class="plans">
+      <div class="plan"><h3>Drop-in</h3><div class="p">$25 <small>/class</small></div><ul><li>Any class, any time</li><li>No commitment</li><li>Great for travellers</li></ul><a class="btn btn-line" href="#trial">Book a class</a></div>
+      <div class="plan hot"><h3>Unlimited</h3><div class="p">$149 <small>/month</small></div><ul><li>Unlimited classes</li><li>Free goal-setting session</li><li>Member events &amp; challenges</li></ul><a class="btn btn-lime" href="#trial">Start free</a></div>
+      <div class="plan"><h3>1-on-1 coaching</h3><div class="p">$70 <small>/session</small></div><ul><li>Personal program</li><li>Form &amp; technique focus</li><li>Packs of 10 save 15%</li></ul><a class="btn btn-line" href="#trial">Ask about coaching</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="trial" id="trial">
+  <div class="wrap">
+    <div>
+      <h2>Your first class is on us.</h2>
+      <p style="font-size:1.1rem; font-weight:500;">Drop your details and we'll book you in. Just bring water and running shoes.</p>
+    </div>
+    <form onsubmit="event.preventDefault(); this.innerHTML='<h3 style=&quot;font-size:2.2rem;&quot;>You&#39;re in! 💪</h3><p style=&quot;font-weight:600;&quot;>Check your texts. We&#39;ll confirm your free class shortly.</p>';">
+      <input name="name" placeholder="Your name" required autocomplete="name">
+      <input name="phone" type="tel" placeholder="Phone" required autocomplete="tel">
+      <select name="class"><option>Strength</option><option>Conditioning</option><option>Mobility &amp; Yoga</option><option>Not sure yet</option></select>
+      <button class="btn" type="submit">Book my free class</button>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="y"></span> Forge Fitness · 12 Mill Street, Anytown</span>
+    <span>Website by <a href="../index.html">Undiluted</a></span>
+  </div>
+</footer>
+
+<div class="und-demo">Demo template by <a href="../index.html">Undiluted</a> · names &amp; details are placeholders · <a href="../order.html?plan=business-launch&amp;template=fitness">Use this design →</a></div>
+
+<script>
+  document.getElementById("y").textContent = new Date().getFullYear();
+  // Weekly schedule — edit this list to change classes
+  const SCHEDULE = {
+    Mon: [["5:30am", "Strength", "Coach Dani", 3], ["12:00pm", "Conditioning", "Coach Ty", 6], ["6:00pm", "Strength", "Coach Dani", 1], ["7:15pm", "Mobility & Yoga", "Coach Priya", 8]],
+    Tue: [["6:00am", "Conditioning", "Coach Ty", 4], ["5:30pm", "Strength", "Coach Dani", 2], ["6:45pm", "Conditioning", "Coach Ty", 5]],
+    Wed: [["5:30am", "Strength", "Coach Dani", 5], ["12:00pm", "Mobility & Yoga", "Coach Priya", 7], ["6:00pm", "Strength", "Coach Ty", 0]],
+    Thu: [["6:00am", "Conditioning", "Coach Ty", 6], ["5:30pm", "Strength", "Coach Dani", 3], ["7:00pm", "Mobility & Yoga", "Coach Priya", 9]],
+    Fri: [["5:30am", "Strength", "Coach Dani", 4], ["12:00pm", "Conditioning", "Coach Ty", 5], ["5:00pm", "Strength", "Coach Ty", 6]],
+    Sat: [["8:00am", "Strength", "Coach Dani", 2], ["9:15am", "Conditioning", "Coach Ty", 3], ["10:30am", "Mobility & Yoga", "Coach Priya", 6]],
+    Sun: [["10:00am", "Mobility & Yoga", "Coach Priya", 7]],
+  };
+  const days = Object.keys(SCHEDULE);
+  const daysEl = document.getElementById("days");
+  const slotsEl = document.getElementById("slots");
+  function show(day) {
+    [...daysEl.children].forEach((b) => b.setAttribute("aria-pressed", b.textContent === day));
+    slotsEl.innerHTML = SCHEDULE[day]
+      .map(([t, c, coach, spots]) => `<div class="slot"><b>${t}</b><div>${c}<small>${coach}</small></div><span class="spots">${spots ? spots + " spots left" : "Waitlist"}</span></div>`)
+      .join("");
+  }
+  days.forEach((d) => {
+    const b = document.createElement("button");
+    b.textContent = d;
+    b.onclick = () => show(d);
+    daysEl.appendChild(b);
+  });
+  show(days[(new Date().getDay() + 6) % 7]);
+</script>
+</body>
+</html>

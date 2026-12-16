@@ -9,9 +9,9 @@
 window.SITE = {
   /* ---- Business info ---------------------------------- */
   name: "Undiluted",
-  email: "hello@undiluted.ca",      // TODO: your real inbox
+  email: "admin@undiluted.ca",
   phone: "",                         // e.g. "(709) 555-0123" (leave "" to hide)
-  serviceArea: "Serving small businesses across Canada",
+  serviceArea: "Canadian-owned · serving small businesses across Canada",
   currency: "CAD",
 
   /* ---- Form inbox -------------------------------------
@@ -45,7 +45,7 @@ window.SITE = {
       featured: true,
       squareLink: "",
       features: [
-        "Custom design, up to 5 pages",
+        "Custom design, 1–2 pages (add more anytime)",
         "Looks great on phones, tablets & desktop",
         "Domain name found, registered & connected",
         "Search-friendly setup (titles, maps, sitemap)",
@@ -58,7 +58,7 @@ window.SITE = {
       group: "business",
       name: "Basic Plan",
       tagline: "Keep your site online for less. Perfect for the smallest businesses.",
-      price: 40,
+      price: 60,
       billing: "month",
       note: "Starts when your site goes live · cancel anytime",
       featured: false,
@@ -94,7 +94,7 @@ window.SITE = {
       id: "event-basic",
       group: "event",
       name: "Event Page",
-      tagline: "One beautiful page with everything guests need.",
+      tagline: "Birthdays, showers, memorials & more: one beautiful page.",
       price: 149,
       billing: "one-time",
       note: "Online for 6 months",
@@ -105,7 +105,7 @@ window.SITE = {
         "Live countdown to the big day",
         "Photo section (up to 10 pictures)",
         "Date, time, map & directions",
-        "Simple RSVP & guest list",
+        "RSVP form & guest list",
         "Your colours & message",
       ],
     },
@@ -122,8 +122,8 @@ window.SITE = {
       features: [
         "Everything in Event Page",
         "Full photo gallery (up to 50 pictures)",
-        "Guest list with RSVPs, meal choices & plus-ones",
-        "\"In loving memory\" tribute to honour loved ones",
+        "Domain name included for 1 year (e.g. sarahandtom.ca)",
+        "RSVP tracking: see who's coming, meal choices & plus-ones",
         "Story, schedule & FAQ sections",
         "Custom colours & fonts",
         "Kept online as a keepsake for a year",
@@ -136,9 +136,9 @@ window.SITE = {
     { name: "Extra page", price: "$75" },
     { name: "Simple logo", price: "$150" },
     { name: "Online booking setup", price: "$100" },
-    { name: "Custom domain for an event", price: "$30/yr" },
+    { name: "QR code + printable sign", price: "$80" },
+    { name: "Custom domain for an Event Page", price: "$30/yr" },
     { name: "Extra edits beyond Care Plan", price: "$50/hr" },
-    { name: "Event page extension", price: "$5/mo" },
   ],
 
   /* ---- Templates (portfolio page) ----------------------
@@ -152,8 +152,16 @@ window.SITE = {
       desc: "Elegant price list, team, gallery and 'Book now'. Great for salons, barbers, nails and spas." },
     { file: "landscaping.html", name: "Lawn & Landscaping", group: "business", plan: "business-launch",
       desc: "Seasonal services, packages and before/after work. Fits lawn care, snow removal and cleaning crews." },
+    { file: "mechanic.html",    name: "Auto Repair", group: "business", plan: "business-launch",
+      desc: "Services with starting prices, hours, 'Book a service' and a big call button. For garages, tire shops and detailers." },
+    { file: "cleaning.html",    name: "Cleaning Service", group: "business", plan: "business-launch",
+      desc: "Friendly, trust-building page with packages, checklist and an instant quote form. Fits cleaners, movers and handypeople." },
+    { file: "fitness.html",     name: "Fitness & Coaching", group: "business", plan: "business-launch",
+      desc: "Bold, high-energy design with class schedule, memberships and a free-trial signup. For gyms, trainers and yoga studios." },
     { file: "wedding.html",     name: "Wedding", group: "event", plan: "event-premium",
-      desc: "Countdown, story, schedule, venue map, RSVP guest list and an 'In loving memory' tribute, in a soft, classic design." },
+      desc: "Countdown, story, schedule, venue map and RSVP tracking, wrapped in a soft, classic design." },
+    { file: "memorial.html",    name: "Celebration of Life", group: "event", plan: "event-premium",
+      desc: "A gentle, dignified page to honour a loved one: their story, service details, photo memories and a guestbook for condolences." },
     { file: "birthday.html",    name: "Birthday & Party", group: "event", plan: "event-basic",
       desc: "Bright, fun single page with countdown, details, map and what to bring." },
   ],

@@ -233,9 +233,22 @@
     } catch (_) { return false; }
   }
   function sendFailed(form) {
+    delete form.dataset.busy;
     const b = form.querySelector('button[type="submit"]') || form.querySelector("button");
-    if (b) b.textContent = "Couldn't send. Please try again";
+    if (!b) return;
+    b.disabled = false;
+    b.textContent = "Couldn't send. Please try again";
+    setTimeout(() => { if (b.isConnected && b.dataset.label) b.textContent = b.dataset.label; }, 5000);
   }
+  // One send at a time: ignore extra taps while a form is already sending.
+  document.addEventListener("submit", (e) => {
+    const form = e.target;
+    if (form.dataset.busy) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    if (!ENDPOINT) return;
+    form.dataset.busy = "1";
+    const b = form.querySelector('button[type="submit"]') || form.querySelector("button");
+    if (b) { b.dataset.label = b.dataset.label || b.textContent; b.disabled = true; b.textContent = "Sending…"; }
+  }, true);
   document.getElementById("rsvp-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = e.target;

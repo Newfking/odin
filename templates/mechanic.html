@@ -99,7 +99,7 @@
     <ul>
       <li><a href="#services">Services</a></li>
       <li><a href="#why">Why us</a></li>
-      <li><a href="#book">Book</a></li>
+      <li><a href="#book">Contact</a></li>
     </ul>
     <a class="tel" href="tel:+15555550199">(555) 555-0199</a>
   </nav>
@@ -111,7 +111,7 @@
       <h1>Honest repairs.<br><span>Fair prices.</span></h1>
       <p>Family-owned garage fixing cars, trucks and SUVs the right way. We show you the problem, give you the price, then fix it. No surprises on the bill.</p>
       <div class="ctas">
-        <a class="btn btn-red" href="#book">Book a service</a>
+        <a class="btn btn-red" href="#book">Request a quote</a>
         <a class="btn btn-yellow" href="tel:+15555550199">Call the shop</a>
       </div>
       <div class="badges"><span>✔ Licensed technicians</span><span>✔ 12-month parts &amp; labour warranty</span><span>✔ All makes &amp; models</span></div>
@@ -128,7 +128,7 @@
         <li data-day="6"><span>Saturday</span><span>9am – 2pm</span></li>
         <li data-day="0"><span>Sunday</span><span>Closed</span></li>
       </ul>
-      <small style="color:var(--grey);">Tire season? Book early, spots fill fast.</small>
+      <small style="color:var(--grey);">Tire season? Call early, spots fill fast.</small>
     </div>
   </div>
 </section>
@@ -162,20 +162,18 @@
 <section class="book" id="book">
   <div class="wrap">
     <div>
-      <div class="head" style="margin-bottom:16px;"><small>Book a service</small><h2>Get on the schedule</h2></div>
-      <p style="color:#5c6168;">Send a request and we'll call or text to confirm a time, usually within the hour during shop hours.</p>
+      <div class="head" style="margin-bottom:16px;"><small>Request a quote</small><h2>Tell us what's going on</h2></div>
+      <p style="color:#5c6168;">Send us the details and we'll call or text you back with a quote, usually within the hour during shop hours.</p>
       <p><b>Ironside Auto</b><br>77 Industrial Drive, Anytown<br><a href="tel:+15555550199">(555) 555-0199</a></p>
       <div class="map"><span>Ironside Auto</span></div>
     </div>
-    <form class="f" onsubmit="event.preventDefault(); this.innerHTML='<div class=full><h3>Request received ✔</h3><p>We&#39;ll call or text you shortly to confirm your appointment.</p></div>';">
+    <form class="f" onsubmit="event.preventDefault(); this.innerHTML='<div class=full><h3>Request received ✔</h3><p>We\'ll call or text you back shortly with a quote.</p></div>';">
       <input name="name" placeholder="Name" required autocomplete="name">
       <input name="phone" type="tel" placeholder="Phone" required autocomplete="tel">
       <input name="vehicle" placeholder="Year / make / model" class="full" required>
       <select name="service" required class="full"><option value="">Service needed</option><option>Oil change</option><option>Tire swap</option><option>Brakes</option><option>Diagnostics / check engine</option><option>A/C &amp; heating</option><option>Safety inspection</option><option>Something else</option></select>
-      <input name="date" type="date" aria-label="Preferred date">
-      <select name="time" aria-label="Preferred time"><option>Morning drop-off</option><option>Afternoon drop-off</option><option>I'll wait</option></select>
       <textarea name="notes" class="full" placeholder="What's it doing? Noises, warning lights…"></textarea>
-      <button class="btn btn-red full" type="submit" style="justify-content:center;">Request appointment</button>
+      <button class="btn btn-red full" type="submit" style="justify-content:center;">Send request</button>
     </form>
   </div>
 </section>
@@ -187,7 +185,7 @@
   </div>
 </footer>
 
-<div class="call-bar"><a class="btn btn-red" href="tel:+15555550199">📞 Call</a><a class="btn btn-yellow" href="#book">Book</a></div>
+<div class="call-bar"><a class="btn btn-red" href="tel:+15555550199">📞 Call</a><a class="btn btn-yellow" href="#book">Quote</a></div>
 <div class="und-demo">Live demo by <a href="../index.html">Undiluted</a> · every site we build is custom · <a href="../order.html?plan=business-basic">Get your own →</a></div>
 
 <script>
@@ -201,7 +199,7 @@
     const m = li.lastElementChild.textContent.match(/(\d+)(am|pm)\s*–\s*(\d+)(am|pm)/);
     const to24 = (h, ap) => (+h % 12) + (ap === "pm" ? 12 : 0);
     const open = m && now.getHours() >= to24(m[1], m[2]) && now.getHours() < to24(m[3], m[4]);
-    if (!open) { status.classList.add("closed"); status.lastElementChild.textContent = "Closed now · request a booking below"; }
+    if (!open) { status.classList.add("closed"); status.lastElementChild.textContent = "Closed now · send us a message below"; }
   }
 </script>
 </body>

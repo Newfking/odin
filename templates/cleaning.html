@@ -119,7 +119,7 @@
       <div class="trust"><span>Insured &amp; bonded</span><span>Background-checked</span><span>Supplies included</span></div>
     </div>
 
-    <form class="quote" id="quote" onsubmit="event.preventDefault(); this.innerHTML='<h3>You&#39;re booked in! ✨</h3><p>We&#39;ll text you within the hour to confirm your date and time.</p>';">
+    <form class="quote" id="quote" onsubmit="event.preventDefault(); this.innerHTML='<h3>Thanks! ✨</h3><p>We\'ll text you within the hour with your quote.</p>';">
       <h3>Instant price</h3>
       <div class="row"><label>Bedrooms</label>
         <div class="seg">
@@ -144,7 +144,9 @@
         </div>
       </div>
       <div class="total"><span>Estimated price</span><b id="price">$0</b></div>
-      <button class="btn btn-blue" type="submit">Book this clean</button>
+      <input name="name" placeholder="Your name" required autocomplete="name" style="width:100%; padding:12px 14px; border:1px solid #d7e3f0; border-radius:12px; font:inherit; margin-bottom:10px;">
+      <input name="phone" type="tel" placeholder="Phone (we'll text you)" required autocomplete="tel" style="width:100%; padding:12px 14px; border:1px solid #d7e3f0; border-radius:12px; font:inherit; margin-bottom:12px;">
+      <button class="btn btn-blue" type="submit">Get my quote</button>
       <small>Final price confirmed after a quick call. No payment today.</small>
     </form>
   </div>
@@ -185,7 +187,7 @@
     <div class="band" style="margin-top:60px;">
       <h2>Not happy? We'll come back for free.</h2>
       <p>If anything's missed, tell us within 24 hours and we'll re-clean it, no questions asked.</p>
-      <a class="btn btn-white" href="#quote">Book your clean</a>
+      <a class="btn btn-white" href="#quote">Get your quote</a>
     </div>
   </div>
 </section>

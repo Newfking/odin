@@ -66,6 +66,7 @@ function doPost(e) {
     // gives up at 45s.
     lock.waitLock(10000);
     let overLimit = false;
+    let confirmOk = false;
     try {
       // Check again, save and count while holding the lock, so a burst of
       // requests can't all slip past the limit at once. Only quick work in here.
@@ -74,6 +75,7 @@ function doPost(e) {
       } else {
         saveRow(tab, data);
         countSubmission(); // only saved submissions count toward the limit
+        if (tab === "Orders") confirmOk = reserveConfirmation(data);
       }
     } finally {
       lock.releaseLock();
@@ -91,7 +93,7 @@ function doPost(e) {
       console.error("Email failed: " + mailErr);
     }
     // Orders also get a "we got it" email sent to the customer.
-    if (tab === "Orders") {
+    if (confirmOk) {
       try {
         confirmToCustomer(data);
       } catch (mailErr) {
@@ -217,21 +219,27 @@ const PLAN_NAMES = {
 const CONFIRMS_PER_HOUR = 20;     // customer confirmations per hour, all customers
 const EMAIL_QUOTA_RESERVE = 100;  // always keep this many daily emails for your own order alerts
 
-function confirmToCustomer(data) {
+/** Decide whether this order gets a confirmation. Called while holding the lock,
+ *  so the caps can't be beaten by many requests arriving at once. */
+function reserveConfirmation(data) {
   const email = String(data.email || "").toLowerCase();
-  const plan = PLAN_NAMES[data.plan];
-  const ref = String(data.order_ref || "");
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !plan || !/^UND-[A-Z0-9]{4,8}$/.test(ref)) return;
-
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !PLAN_NAMES[data.plan] || !/^UND-[A-Z0-9]{4,8}$/.test(String(data.order_ref || ""))) return false;
   const cache = CacheService.getScriptCache();
   const hourKey = "confirms_" + rateKey();
   const sentThisHour = Number(cache.get(hourKey) || 0);
   const perAddressKey = "confirmed_" + Utilities.base64EncodeWebSafe(email).slice(0, 200);
-  if (sentThisHour >= CONFIRMS_PER_HOUR) return;               // burst of orders: skip, you still get yours
-  if (cache.get(perAddressKey)) return;                        // one confirmation per address per hour
-  if (MailApp.getRemainingDailyQuota() <= EMAIL_QUOTA_RESERVE) return;
+  if (sentThisHour >= CONFIRMS_PER_HOUR) return false;   // burst of orders: skip, you still get yours
+  if (cache.get(perAddressKey)) return false;            // one confirmation per address per hour
   cache.put(hourKey, String(sentThisHour + 1), 3600);
   cache.put(perAddressKey, "1", 3600);
+  return true;
+}
+
+function confirmToCustomer(data) {
+  if (MailApp.getRemainingDailyQuota() <= EMAIL_QUOTA_RESERVE) return;
+  const email = String(data.email || "").toLowerCase();
+  const plan = PLAN_NAMES[data.plan];
+  const ref = String(data.order_ref || "");
 
   const isEvent = String(data.plan).indexOf("event-") === 0;
   const body = [
@@ -244,7 +252,7 @@ function confirmToCustomer(data) {
     "",
     "What happens next:",
     "1. Payment: if you've paid through Square, you'll also get a receipt from Square. " +
-      "If you haven't paid yet, just reply to this email and we'll send you a secure Square invoice.",
+      "If you haven't paid yet, we'll email you a secure Square invoice within one business day.",
     "2. Within one business day we'll get in touch to collect your content: " +
       (isEvent ? "photos, event details and anything else you'd like on your page." : "your logo, photos, hours, services and anything else you'd like on your site."),
     "3. You'll get a private preview link to review before anything goes live.",

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --navy:#0e1a3a; --navy2:#16275a; --gold:#f2b632; --gold2:#ffd879; --paper:#f7f5ef; --ink:#0e1a3a; }
+  :root { --ev-accent:var(--gold); --ev-ring:rgba(242,182,50,.2); --navy:#0e1a3a; --navy2:#16275a; --gold:#f2b632; --gold2:#ffd879; --paper:#f7f5ef; --ink:#0e1a3a; }
   * { box-sizing:border-box; }
   html { scroll-behavior:smooth; }
   body { margin:0; font-family:"Inter", system-ui, sans-serif; color:var(--ink); background:var(--paper); line-height:1.6; }
@@ -141,6 +141,8 @@
 
 <footer>Grad page by <a href="../index.html"><b>Undiluted</b></a></footer>
 
+<div data-save-app hidden></div>
+<script src="event-extras.js" data-manifest="graduation.webmanifest" data-icon="app-icons/graduation-192.png"></script>
 <div class="und-demo">Live demo by <a href="../index.html">Undiluted</a> · every site we build is custom · <a href="../order.html?plan=event-basic">Get your own →</a></div>
 
 <script>
@@ -207,6 +209,7 @@
     const data = Object.fromEntries(new FormData(e.target));
     if (ENDPOINT && !(await sendForm(data))) return sendFailed(e.target);
     const name = data.name.replace(/[<>&]/g, "");
+    if (data.attending !== "no" && window.celebrate) celebrate();
     e.target.outerHTML = '<p class="msg">' + (data.attending === "no" ? "Thanks for letting us know, " + name + "!" : "See you there, " + name + "! 🎓") + "</p>";
   });
 </script>

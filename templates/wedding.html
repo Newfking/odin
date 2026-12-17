@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant:ital,wght@0,400;0,500;0,600;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
 <style>
-  :root { --sage:#8a9a7b; --sage-d:#5f6f52; --ivory:#fbf8f2; --paper:#f4efe6; --ink:#2f332b; --gold:#b89b63; --line:#e3dccf; }
+  :root { --ev-accent:var(--sage-d); --ev-ring:rgba(138,154,123,.18); --sage:#8a9a7b; --sage-d:#5f6f52; --ivory:#fbf8f2; --paper:#f4efe6; --ink:#2f332b; --gold:#b89b63; --line:#e3dccf; }
   * { box-sizing:border-box; }
   html { scroll-behavior:smooth; }
   body { margin:0; font-family:Lato, system-ui, sans-serif; font-weight:300; color:var(--ink); background:var(--ivory); line-height:1.8; text-align:center; }
@@ -126,6 +126,13 @@
         <p>We can't wait to celebrate with the people who made our story what it is. That's you.</p>
       </div>
     </div>
+    <ol class="tl" aria-label="Our story, year by year">
+      <li class="tl-item"><span class="tl-when">2021</span><h3>A rainy Tuesday</h3><p>Liam holds the coffee shop door. Emma "borrows" his umbrella.</p></li>
+      <li class="tl-item"><span class="tl-when">2022</span><h3>Two cities</h3><p>A year of long drives, late phone calls and too many playlists.</p></li>
+      <li class="tl-item"><span class="tl-when">2023</span><h3>Biscuit joins the family</h3><p>The very patient dog. He's coming to the wedding, obviously.</p></li>
+      <li class="tl-item"><span class="tl-when">2026</span><h3>The question</h3><p>On the beach from our first trip. She said yes before he finished.</p></li>
+      <li class="tl-item"><span class="tl-when">September 12, 2027</span><h3>Forever starts</h3><p>At The Old Orchard, with all of you.</p></li>
+    </ol>
   </div>
 </section>
 
@@ -150,6 +157,7 @@
       <div class="card"><h3>Where to stay</h3><p>A block of rooms is held at the Harbourview Inn under "Emma &amp; Liam" until August 1.</p><a href="#">Book a room</a></div>
       <div class="card"><h3>Parking</h3><p>Free parking on site. A shuttle runs back to the inn at 10pm and midnight.</p><a href="#faq">More info</a></div>
     </div>
+    <div class="ev-map" role="region" aria-label="Map of the venue and hotel" data-pins="[{&quot;lat&quot;: 45.0737, &quot;lng&quot;: -64.3806, &quot;title&quot;: &quot;The Old Orchard&quot;, &quot;text&quot;: &quot;Ceremony, dinner and dancing. Free parking on site.&quot;}, {&quot;lat&quot;: 45.0917, &quot;lng&quot;: -64.3615, &quot;title&quot;: &quot;Harbourview Inn&quot;, &quot;text&quot;: &quot;Room block under \&quot;Emma &amp; Liam\&quot; until August 1. Shuttle at 10pm and midnight.&quot;}, {&quot;lat&quot;: 45.1282, &quot;lng&quot;: -64.3361, &quot;title&quot;: &quot;Where he asked&quot;, &quot;text&quot;: &quot;The beach from our first trip together.&quot;}]"></div>
   </div>
 </section>
 
@@ -191,6 +199,8 @@
   <small>Made with love by <a href="../index.html">Undiluted</a></small>
 </footer>
 
+<div data-save-app hidden></div>
+<script src="event-extras.js" data-manifest="wedding.webmanifest" data-icon="app-icons/wedding-192.png"></script>
 <div class="und-demo">Live demo by <a href="../index.html">Undiluted</a> · every site we build is custom · <a href="../order.html?plan=event-premium">Get your own →</a></div>
 
 <script>
@@ -257,6 +267,7 @@
     const f = e.target;
     const data = Object.fromEntries(new FormData(f));
     if (ENDPOINT && !(await sendForm({ _subject: "RSVP: " + data.name, ...data }))) return sendFailed(f);
+    if (data.attending === "yes" && window.celebrate) celebrate();
     f.innerHTML = '<p class="thanks">' + (data.attending === "yes" ? "Thank you! We can't wait to see you there. 🤍" : "Thank you for letting us know. You'll be missed. 🤍") + "</p>";
   });
 </script>

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  :root { --night:#0d1b2a; --deep:#132a40; --light:#ffcf5c; --coral:#ff6b5a; --sky:#7cc6fe; --ink:#0d1b2a; --paper:#f6f8fb; }
+  :root { --ev-accent:var(--coral); --ev-ring:rgba(255,107,90,.16); --night:#0d1b2a; --deep:#132a40; --light:#ffcf5c; --coral:#ff6b5a; --sky:#7cc6fe; --ink:#0d1b2a; --paper:#f6f8fb; }
   * { box-sizing:border-box; }
   html { scroll-behavior:smooth; }
   body { margin:0; font-family:"Space Grotesk", system-ui, sans-serif; color:var(--ink); background:var(--paper); line-height:1.6; }
@@ -151,6 +151,8 @@
 
 <footer>Fundraiser page by <a href="../index.html"><b>Undiluted</b></a></footer>
 
+<div data-save-app hidden></div>
+<script src="event-extras.js" data-manifest="fundraiser.webmanifest" data-icon="app-icons/fundraiser-192.png"></script>
 <div class="und-demo">Live demo by <a href="../index.html">Undiluted</a> · every site we build is custom · <a href="../order.html?plan=event-premium">Get your own →</a></div>
 
 <script>
@@ -226,6 +228,7 @@
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.target));
     if (ENDPOINT && !(await sendForm(data))) return sendFailed(e.target);
+    if (window.celebrate) celebrate();
     e.target.outerHTML = '<p class="msg">Thank you, ' + data.name.replace(/[<>&]/g, "") + "! We'll email your details soon. ✨</p>";
   });
 </script>

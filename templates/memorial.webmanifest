@@ -1,0 +1,24 @@
+{
+  "id": "memorial.html",
+  "name": "Celebrating Peggy Collins",
+  "short_name": "Peggy",
+  "start_url": "memorial.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbfbf9",
+  "theme_color": "#2f3a45",
+  "icons": [
+    {
+      "src": "app-icons/memorial-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "app-icons/memorial-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

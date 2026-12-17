@@ -124,6 +124,18 @@ automatically. Make a new Square link for any price you change.
 7. Register the client's domain (in their name) and point it at the host.
 8. Submit the site in **Google Search Console** so it gets indexed quickly.
 
+**Event page extras** (in the event demos, from `templates/event-extras.js`):
+- **Story timeline:** an `<ol class="tl">` of `<li class="tl-item">` entries that fade in on scroll
+  (see the wedding and memorial demos).
+- **Map:** `<div class="ev-map" data-pins='[{"lat":..,"lng":..,"title":"..","text":".."}]'>`.
+  Free OpenStreetMap, no key needed; every pin gets a Directions link. Get coordinates by
+  right-clicking a spot in Google Maps.
+- **Confetti:** call `celebrate()` (already wired to "yes" RSVPs). The birthday demo has a quiz.
+- **Save to phone + offline:** copy `event-extras.js`, `sw.js`, the event's `.webmanifest` and
+  `app-icons/`. Change the manifest's name, colours and icons for the client. Works on https.
+
+**Free QR code maker:** `qr-code-generator.html` (runs in the browser; library in `js/vendor/`).
+
 To add a live demo to the portfolio, drop the file in `templates/` and add an entry to
 `templates` in `js/config.js`.
 Then run `python3 setup/make-demo-previews.py` to make its preview image (the demo cards

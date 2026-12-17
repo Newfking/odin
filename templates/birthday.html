@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
 <style>
-  :root { --pink:#ff4f9a; --purple:#6c3cff; --sun:#ffd23f; --teal:#18c3a9; --ink:#1b1340; --bg:#fff7ec; }
+  :root { --ev-accent:var(--pink); --ev-ring:rgba(255,79,154,.16); --pink:#ff4f9a; --purple:#6c3cff; --sun:#ffd23f; --teal:#18c3a9; --ink:#1b1340; --bg:#fff7ec; }
   * { box-sizing:border-box; }
   html { scroll-behavior:smooth; }
   body { margin:0; font-family:"Bricolage Grotesque", system-ui, sans-serif; font-weight:500; color:var(--ink); background:var(--bg); line-height:1.55; overflow-x:hidden; }
@@ -60,6 +60,17 @@
   .bring span:nth-child(3n+2){ transform:rotate(2deg); background:#ffd1e6; }
   .bring span:nth-child(3n){ background:#c9f3ea; }
   .rsvp { text-align:center; }
+  .quiz { background:var(--sun); }
+  .quiz-box { max-width:720px; margin:0 auto; background:#fff; text-align:center; }
+  .q-big { font-size:1.6rem; font-weight:800; margin:0 0 18px; }
+  .q-q { font-size:1.3rem; }
+  .q-small { opacity:.7; font-size:.95rem; }
+  .q-opts { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .q-opt { font:inherit; font-weight:700; padding:16px; border-radius:16px; border:3px solid var(--ink); background:#fff; cursor:pointer; transition:.15s; }
+  .q-opt:hover:not(:disabled) { background:var(--bg); transform:translateY(-2px); }
+  .q-opt.ok { background:var(--teal); color:#fff; border-color:var(--teal); }
+  .q-opt.no { background:var(--pink); color:#fff; border-color:var(--pink); }
+  @media (max-width:600px) { .q-opts { grid-template-columns:1fr; } }
   .rsvp form { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; max-width:640px; margin:0 auto; }
   .rsvp input { flex:1 1 220px; padding:16px 18px; border:3px solid var(--ink); border-radius:16px; font:inherit; font-size:1.05rem; }
   .rsvp input:focus { outline:none; box-shadow:4px 4px 0 var(--purple); }
@@ -117,6 +128,51 @@
   </div>
 </section>
 
+<section class="quiz" id="quiz">
+  <div class="wrap">
+    <div class="center"><h2>How well do you know Maya?</h2><p>Five questions. No pressure. (Some pressure.)</p></div>
+    <div class="quiz-box tile" data-quiz aria-live="polite"></div>
+  </div>
+</section>
+<script>
+(function () {
+  const Q = [
+    ["What's Maya's go-to karaoke song?", ["Dancing Queen", "Bohemian Rhapsody", "Wannabe", "Livin' on a Prayer"], 0],
+    ["Where did Maya go on her first solo trip?", ["Tokyo", "Lisbon", "Iceland", "Mexico City"], 1],
+    ["What did Maya want to be as a kid?", ["Astronaut", "Pop star", "Vet", "Chef"], 2],
+    ["How many houseplants does Maya own (so far)?", ["7", "15", "23", "She's lost count"], 2],
+    ["Maya's party trick?", ["Juggling", "Splits on demand", "Every Spice Girl's name", "Opening bottles with a spoon"], 3],
+  ];
+  const box = document.querySelector("[data-quiz]");
+  let i = 0, score = 0;
+  function best() { try { return Number(localStorage.getItem("maya-quiz-best")) || 0; } catch (_) { return 0; } }
+  function show() {
+    box.innerHTML = "";
+    if (i === Q.length) {
+      const b = Math.max(best(), score);
+      try { localStorage.setItem("maya-quiz-best", b); } catch (_) {}
+      const msg = score === 5 ? "Perfect! You're officially in the inner circle. 👑" : score >= 3 ? "Not bad! You clearly pay attention. 😄" : "Hmm. Come to the party and catch up! 🎉";
+      box.innerHTML = '<p class="q-big">' + score + " / " + Q.length + "</p><p>" + msg + '</p><p class="q-small">Your best: ' + b + " / " + Q.length + '</p><button class="btn" type="button">Play again</button>';
+      box.querySelector("button").onclick = () => { i = 0; score = 0; show(); };
+      if (score === 5 && window.celebrate) celebrate();
+      return;
+    }
+    const [q, opts, right] = Q[i];
+    const h = document.createElement("p"); h.className = "q-big q-q"; h.textContent = (i + 1) + ". " + q; box.appendChild(h);
+    const grid = document.createElement("div"); grid.className = "q-opts"; box.appendChild(grid);
+    opts.forEach((o, k) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "q-opt"; b.textContent = o;
+      b.onclick = () => {
+        grid.querySelectorAll("button").forEach((x, n) => { x.disabled = true; if (n === right) x.classList.add("ok"); });
+        if (k === right) score++; else b.classList.add("no");
+        setTimeout(() => { i++; show(); }, 900);
+      };
+      grid.appendChild(b);
+    });
+  }
+  show();
+})();
+</script>
 <section class="rsvp" id="rsvp">
   <div class="wrap">
     <div class="center" style="margin-bottom:28px;"><h2>Coming?</h2><p style="font-size:1.15rem;">Let us know so we order enough tacos.</p></div>
@@ -130,6 +186,8 @@
 
 <footer>Party page by <a href="../index.html"><b>Undiluted</b></a></footer>
 
+<div data-save-app hidden></div>
+<script src="event-extras.js" data-manifest="birthday.webmanifest" data-icon="app-icons/birthday-192.png"></script>
 <div class="und-demo">Live demo by <a href="../index.html">Undiluted</a> · every site we build is custom · <a href="../order.html?plan=event-basic">Get your own →</a></div>
 
 <script>
@@ -203,6 +261,7 @@
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.target));
     if (ENDPOINT && !(await sendForm(data))) return sendFailed(e.target);
+    if (window.celebrate) celebrate();
     e.target.outerHTML = '<p class="msg">Yay, see you there, ' + data.name.replace(/[<>&]/g, "") + "! 🎉</p>";
   });
 </script>

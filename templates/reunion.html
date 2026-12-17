@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Work+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  :root { --red:#b23a2b; --forest:#2f4a3a; --mustard:#e0a526; --paper:#fbf4e6; --ink:#2a2522; --line:#e6d8bd; }
+  :root { --ev-accent:var(--red); --ev-ring:rgba(178,58,43,.14); --red:#b23a2b; --forest:#2f4a3a; --mustard:#e0a526; --paper:#fbf4e6; --ink:#2a2522; --line:#e6d8bd; }
   * { box-sizing:border-box; }
   html { scroll-behavior:smooth; }
   body { margin:0; font-family:"Work Sans", system-ui, sans-serif; color:var(--ink); background:var(--paper); line-height:1.65; }
@@ -106,6 +106,7 @@
       <div><h3>Harbour Inn</h3><p>10 minutes away. Breakfast included and lots of parking.</p></div>
       <div><h3>Camping</h3><p>Free tent and RV spots on the field. Bring your own gear.</p></div>
     </div>
+    <div class="ev-map" role="region" aria-label="Map of the park and places to stay" data-pins="[{&quot;lat&quot;: 45.6518, &quot;lng&quot;: -62.0512, &quot;title&quot;: &quot;Lakeside Park&quot;, &quot;text&quot;: &quot;Everything happens here unless it says otherwise.&quot;}, {&quot;lat&quot;: 45.6541, &quot;lng&quot;: -62.046, &quot;title&quot;: &quot;Lakeside Cabins&quot;, &quot;text&quot;: &quot;Right at the park. Mention \&quot;MacDonald\&quot; for the family rate.&quot;}, {&quot;lat&quot;: 45.6233, &quot;lng&quot;: -61.9931, &quot;title&quot;: &quot;Harbour Inn&quot;, &quot;text&quot;: &quot;10 minutes away. Breakfast included.&quot;}, {&quot;lat&quot;: 45.6497, &quot;lng&quot;: -62.0546, &quot;title&quot;: &quot;Camping field&quot;, &quot;text&quot;: &quot;Free tent and RV spots. Bring your own gear.&quot;}]"></div>
   </div>
 </section>
 
@@ -134,6 +135,8 @@
 
 <footer>Reunion page by <a href="../index.html"><b>Undiluted</b></a></footer>
 
+<div data-save-app hidden></div>
+<script src="event-extras.js" data-manifest="reunion.webmanifest" data-icon="app-icons/reunion-192.png"></script>
 <div class="und-demo">Live demo by <a href="../index.html">Undiluted</a> · every site we build is custom · <a href="../order.html?plan=event-premium">Get your own →</a></div>
 
 <script>
@@ -202,6 +205,7 @@
     const data = Object.fromEntries(new FormData(e.target));
     if (ENDPOINT && !(await sendForm(data))) return sendFailed(e.target);
     const name = data.name.replace(/[<>&]/g, "");
+    if (data.days !== "Can't make it" && window.celebrate) celebrate();
     e.target.outerHTML = '<p class="msg">' + (data.days === "Can't make it" ? "We'll miss you, " + name + ". Thanks for letting us know." : "Thanks, " + name + "! Can't wait to see you.") + "</p>";
   });
 </script>

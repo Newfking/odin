@@ -1,0 +1,24 @@
+{
+  "id": "baby-shower.html",
+  "name": "Priya's Baby Shower",
+  "short_name": "Baby Shower",
+  "start_url": "baby-shower.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fffaf3",
+  "theme_color": "#9cb59a",
+  "icons": [
+    {
+      "src": "app-icons/baby-shower-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "app-icons/baby-shower-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

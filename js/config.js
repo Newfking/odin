@@ -26,8 +26,9 @@ window.SITE = {
   formEndpoint: "https://script.google.com/macros/s/AKfycbzkQ4avRRHX33BzV9a6K1v_9se722WoWMMrAxzbiPtt37LjYwXatzRkMHGjX-kZw2HX/exec",
 
   /* ---- Where Square sends people after paying ----------
-     Set this as the "redirect URL" on each Square payment link. */
-  thanksUrl: "https://undiluted.ca/thanks.html",
+     Set this as the "redirect URL" on each Square payment link.
+     The ?paid=1 tells the thank-you page to say "your payment went through". */
+  thanksUrl: "https://undiluted.ca/thanks.html?paid=1",
 
   /* ---- Plans -------------------------------------------
      price:   what the customer pays when they order.

@@ -11,6 +11,7 @@
     new Intl.NumberFormat("en-CA", {
       style: "currency",
       currency: S.currency,
+      minimumFractionDigits: n % 1 ? 2 : 0,
       maximumFractionDigits: n % 1 ? 2 : 0,
     }).format(n);
   const per = (p) => (p.billing === "month" ? "/month" : p.billing === "year" ? "/year" : "");
@@ -192,7 +193,13 @@
         signal: ctrl ? ctrl.signal : undefined,
         headers: google ? { "Content-Type": "text/plain;charset=utf-8" } : { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ _subject: subject, ...data }),
-      }).finally(() => timer && clearTimeout(timer));
+      })
+        .catch((err) => {
+          // Timed out: the details may still have been saved on Google's side.
+          if (err && err.name === "AbortError") err.timedOut = true;
+          throw err;
+        })
+        .finally(() => timer && clearTimeout(timer));
       if (!res.ok) throw new Error("Form service returned " + res.status);
       if (google) {
         const out = await res.json().catch(() => ({}));
@@ -218,7 +225,8 @@
       const status = $(".form-status", contact);
       const btn = $("button[type=submit]", contact);
       const data = formData(contact);
-      if (data._gotcha) return;
+      if (data._gotcha || btn.disabled) return; // already sending (e.g. Enter pressed twice)
+      btn.disabled = true;
       btn.classList.add("is-loading");
       try {
         const how = await send(data, `New enquiry from ${data.name || "website"}`);
@@ -232,6 +240,7 @@
         setStatus(status, `Sorry, that didn't go through. Please email us at ${S.email}.`, "err");
       } finally {
         btn.classList.remove("is-loading");
+        btn.disabled = false;
       }
     });
   }
@@ -297,17 +306,27 @@
     order.addEventListener("change", update);
     update();
 
+    // Pressing Back from Square restores this page from the browser's cache,
+    // spinner and all. Reset it so the customer can change things and order.
+    window.addEventListener("pageshow", (e) => {
+      if (!e.persisted) return;
+      payBtn.classList.remove("is-loading");
+      payBtn.disabled = false;
+      setStatus($("#order-status"), "");
+    });
+
     order.addEventListener("submit", async (e) => {
       e.preventDefault();
       const status = $("#order-status");
       const data = formData(order);
-      if (data._gotcha) return;
+      if (data._gotcha || payBtn.disabled) return; // already sending (e.g. Enter pressed twice)
       const p = planById(data.plan);
       const ref = "UND-" + Date.now().toString(36).toUpperCase().slice(-6);
       data.order_ref = ref;
       data.plan_name = `${p.name} — ${money(p.price)}${per(p)}`;
       if (p.renews) data.renewal = `${money(p.renews)}/year after the first ${p.group === "event" ? "period (optional)" : "year"}`;
       payBtn.classList.add("is-loading");
+      payBtn.disabled = true;
       setStatus(status, "Saving your details…");
 
       try {
@@ -330,9 +349,12 @@
           // but don't send them to Square until their details reach us:
           // they email them first, then continue when they're ready.
           payBtn.classList.remove("is-loading");
+          payBtn.disabled = false;
           status.className = "form-status err";
           status.innerHTML =
-            `We couldn't save your details automatically. Please email them to us first (your order ref is <b>${esc(ref)}</b>), then continue to payment.` +
+            (err && err.timedOut
+              ? `This is taking longer than usual, so your details may or may not have reached us. If you don't get a confirmation email in a few minutes, email them to us (your order ref is <b>${esc(ref)}</b>), then continue to payment.`
+              : `We couldn't save your details automatically. Please email them to us first (your order ref is <b>${esc(ref)}</b>), then continue to payment.`) +
             `<span style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">` +
             `<a class="btn btn-ghost" href="${esc(mailtoUrl(data, subject))}">1. Email my order details</a>` +
             `<a class="btn btn-primary" href="${esc(p.squareLink)}">2. Continue to payment →</a></span>` +
@@ -340,9 +362,12 @@
         } else {
           // Invoice plans: no payment yet, so just make sure the details reach us.
           payBtn.classList.remove("is-loading");
+          payBtn.disabled = false;
           status.className = "form-status err";
           status.innerHTML =
-            `We couldn't save your details automatically. Please email them to us instead (your order ref is <b>${esc(ref)}</b>) and we'll send your Square invoice.` +
+            (err && err.timedOut
+              ? `This is taking longer than usual, so your details may or may not have reached us. If you don't get a confirmation email in a few minutes, please email them to us (your order ref is <b>${esc(ref)}</b>) and we'll send your Square invoice.`
+              : `We couldn't save your details automatically. Please email them to us instead (your order ref is <b>${esc(ref)}</b>) and we'll send your Square invoice.`) +
             `<span style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">` +
             `<a class="btn btn-primary" href="${esc(mailtoUrl(data, subject))}">Email my order details</a></span>` +
             `<span style="display:block; margin-top:8px;">No email app? Send the details to ${esc(S.email)}.</span>`;
@@ -363,7 +388,12 @@
     if (ref) $("#ref").textContent = ref;
     else $("#ref-wrap")?.remove();
     if (saved.name) $("#who").textContent = ", " + saved.name.split(" ")[0];
-    if (params.get("invoice")) $("#paid-msg").hidden = true;
-    else $("#invoice-msg").hidden = true;
+    // Square's redirect URL is set to thanks.html?paid=1, invoice orders add ?invoice=1,
+    // and anyone else (a bookmark, a shared link) sees neutral wording.
+    const msg = params.get("paid") ? "#paid-msg" : params.get("invoice") ? "#invoice-msg" : "#other-msg";
+    ["#paid-msg", "#invoice-msg", "#other-msg"].forEach((id) => {
+      const el = $(id);
+      if (el) el.hidden = id !== msg;
+    });
   }
 })();

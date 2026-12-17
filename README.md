@@ -64,7 +64,7 @@ shown on the site: email the right one to the customer when their first period e
 For every link:
 1. Square Dashboard → **Online Checkout** (or *Payment links*) → **Create link**.
 2. Turn on **Ask for buyer's name, email & phone**.
-3. Set **Redirect after checkout** to `https://undiluted.ca/thanks.html`.
+3. Set **Redirect after checkout** to `https://undiluted.ca/thanks.html?paid=1`.
 4. Copy the link (e.g. `https://square.link/u/AbC123`) into `js/config.js`.
 
 Square links have a fixed price, so **whenever you change a price, make a new link**.

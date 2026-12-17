@@ -30,11 +30,34 @@ Every submission is emailed to admin@undiluted.ca and saved as a row in a Google
 1. Signed in as admin@undiluted.ca, create a Google Sheet (e.g. "Undiluted Orders").
 2. **Extensions → Apps Script**, replace the code with `setup/google-sheets-form.gs`, Save.
 3. **Deploy → New deployment → Web app**, *Execute as:* Me, *Who has access:* **Anyone** → Deploy → allow permissions.
-4. Copy the Web app URL (`https://script.google.com/macros/s/.../exec`) into `formEndpoint` in `js/config.js`.
+4. Copy the Web app URL (`https://script.google.com/macros/s/.../exec`) into `formEndpoint` in `js/config.js`
+   and into `WEB_APP_URL` at the top of the script.
+5. Reload the Sheet, then **Undiluted menu → Set up Clients tab + daily check** (once).
 
-Orders, Messages, RSVPs and Guestbook entries each get their own tab. For a client's event,
-make a separate Sheet + deployment and put its URL in that template's `ENDPOINT`. That Sheet
-is their RSVP tracker / guest list.
+Orders, Messages, RSVPs and Guestbook entries each get their own tab.
+
+**Clients tab (renewals + event guest lists).** Add one row per client. The script checks it
+every morning around 8am and only emails you on days something needs attention.
+
+| Column | Fill in |
+|---|---|
+| `client`, `email`, `site` | Their name, email and website |
+| `plan` | `business-basic`, `business-plus`, `event-basic` or `event-premium` |
+| `renews_on` | Websites: renewal date (one year after launch) |
+| `ends_on` | Event pages: date the page goes offline (6 or 12 months) |
+| `event_id` | Event pages: a short id like `smith-wedding` |
+| `status` | blank/`active`; `done` or `cancelled` to stop all emails |
+| `host_link`, `host_key`, `rsvp_count`, `sent` | Filled in by the script. Leave them alone. |
+
+- **Websites:** the client gets a reminder 30 and 7 days before `renews_on`, with the Square
+  link from `RENEWALS` in the script (or "we'll send an invoice" if blank). After they pay,
+  select their row → **Undiluted → Mark selected client renewed** (moves the date a year).
+- **Event pages:** set `ENDPOINT` (same URL as `formEndpoint`) and `EVENT_ID` in their page.
+  Their RSVPs then go to a tab like `RSVPs: smith-wedding`. The host is emailed a private
+  guest-list link (live totals, printable), a count on days new RSVPs arrive, and a heads-up
+  14 days before `ends_on`. You're told when it's time to take the page down.
+- Emails to clients and hosts never include anything typed by website visitors.
+- Test the script without Google: `python3 setup/test-form-script.py` (all checks should pass).
 
 Alternative: a [Formspree](https://formspree.io) endpoint also works in `formEndpoint`.
 Until one is set, forms fall back to opening the visitor's email app.
@@ -53,8 +76,9 @@ or API keys are needed and card details never touch your site.
 | `event-basic` | $120 | Event Page, online 6 months |
 | `event-premium` | $220 | Event Plus, online 12 months, domain for 1 year |
 
-**Renewals (sent later).** Make these links too and paste them into `renewals`. They're not
-shown on the site: email the right one to the customer when their first period ends.
+**Renewals (sent later).** Make these links too and paste them into `renewals` in
+`js/config.js` **and** `RENEWALS` in the script. They're not shown on the site: the daily
+check emails the right one to each client before their renewal date.
 
 | Renewal | Price | Square link type |
 |---|---|---|

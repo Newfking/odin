@@ -157,8 +157,11 @@
   // RSVP: set ENDPOINT to a Google Apps Script web app URL (see setup/google-sheets-form.gs)
   // or a Formspree URL. Each RSVP is emailed and, with Google, added to a Sheet: your guest list.
   const ENDPOINT = "";
+  // With Google: the event_id from the Clients tab (e.g. "smith-wedding"), so RSVPs get their own tab.
+  const EVENT_ID = "";
   // Returns true only if the form service confirmed it saved the entry.
   async function sendForm(body) {
+    if (EVENT_ID) body = Object.assign({ event: EVENT_ID }, body);
     try {
       const google = ENDPOINT.includes("script.google.com");
       const res = await fetch(ENDPOINT, { method: "POST", headers: google ? { "Content-Type": "text/plain;charset=utf-8" } : { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) });

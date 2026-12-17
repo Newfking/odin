@@ -8,18 +8,18 @@ root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 chrome = "/mnt/c/Program Files/Google/Chrome/Application/chrome.exe"
 page = r'''<!DOCTYPE html><html><body><pre id="r"></pre>
 <script>
-let sent, rows, store, held, quota, hour, lockFails, cachePutFails, mailFails, saveFails, alertFails, emailWhileLocked;
+let sent, rows, store, held, quota, hour, lockFails, cachePutFails, mailFails, saveFails, alertFails, emailWhileLocked, tabs, readFails, docBusy, mailFailTo;
 function reset() {
-  sent = []; rows = []; store = {}; held = false; quota = 1400; hour = "2026121700";
-  lockFails = cachePutFails = mailFails = saveFails = alertFails = false; emailWhileLocked = false;
+  sent = []; rows = []; store = {}; held = false; quota = 1400; hour = "2026121700"; tabs = {};
+  lockFails = cachePutFails = mailFails = saveFails = alertFails = readFails = docBusy = false; emailWhileLocked = false; mailFailTo = "";
 }
 reset();
 window.onerror = (m) => { document.getElementById('r').textContent += 'SCRIPT ERROR: ' + m + '\n'; };
 var MailApp = {
-  sendEmail(o, subj) {
-    const m = typeof o === 'string' ? { to: o, subject: subj } : o;
+  sendEmail(o, subj, body) {
+    const m = typeof o === 'string' ? { to: o, subject: subj, body } : o;
     if (held) emailWhileLocked = true;
-    if (mailFails) throw new Error('mail down');
+    if (mailFails || (mailFailTo && m.to === mailFailTo)) throw new Error('mail down');
     if (alertFails && m.subject === 'Website form limit reached') throw new Error('quota');
     sent.push(m);
   },
@@ -27,10 +27,28 @@ var MailApp = {
 };
 var CacheService = { getScriptCache: () => ({ get: (k) => store[k], put: (k, v) => { if (cachePutFails) throw new Error('cache down'); store[k] = v; } }) };
 var Utilities = { formatDate: () => hour, base64EncodeWebSafe: (s) => btoa(s) };
-var LockService = { getScriptLock: () => ({ waitLock() { if (lockFails) throw new Error('timeout'); held = true; }, releaseLock() { held = false; } }) };
-const tabs = {};
-function mkSheet(name) { return { name, getLastRow: () => 0, getRange: () => ({ setValues() { return { setFontWeight() {} }; }, getValues: () => [[]] }), setFrozenRows() {},
-  appendRow: (r) => { if (saveFails) throw new Error('sheet down'); rows.push({ tab: name, r }); }, getLastColumn: () => 0 }; }
+var LockService = { getScriptLock: () => ({ waitLock() { if (lockFails) throw new Error('timeout'); held = true; }, releaseLock() { held = false; } }),
+  getDocumentLock: () => ({ tryLock: () => !docBusy, releaseLock() {} }) };
+Object.assign(Utilities, { getUuid: () => crypto.randomUUID() });
+var Session = { getScriptTimeZone: () => "America/Toronto" };
+var HtmlService = { createHtmlOutput: (html) => ({ html, setTitle() { return this; }, addMetaTag() { return this; } }) };
+// A small fake spreadsheet tab that really stores cells.
+function mkSheet(name) {
+  const data = [];
+  const at = (r, c) => { const v = (data[r - 1] || [])[c - 1]; return v === undefined ? "" : v; };
+  const sh = { name, data, getName: () => name, getLastRow: () => data.length, getMaxRows: () => 1000, setFrozenRows() {},
+    getLastColumn: () => data.reduce((m, r) => Math.max(m, r.length), 0),
+    appendRow(r) { if (saveFails) throw new Error('sheet down'); data.push(r.slice()); rows.push({ tab: name, r }); },
+    getDataRange() { if (readFails && name === 'Clients') throw new Error('read down'); const w = sh.getLastColumn();
+      return { getValues: () => data.map((r) => Array.from({ length: w }, (_, i) => (r[i] === undefined ? "" : r[i]))) }; },
+    getRange(r, c, nr = 1, nc = 1) { return {
+      getValues: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => at(r + i, c + j))),
+      getValue: () => at(r, c),
+      setValues(v) { v.forEach((row, i) => row.forEach((x, j) => { while (data.length < r + i) data.push([]); data[r + i - 1][c + j - 1] = x; })); return this; },
+      setValue(x) { return this.setValues([[x]]); },
+      setFontWeight() { return this; }, setDataValidation() { return this; }, setNumberFormat() { return this; } }; } };
+  return sh;
+}
 var SpreadsheetApp = { getActiveSpreadsheet: () => ({ getSheetByName: (n) => tabs[n], insertSheet: (n) => (tabs[n] = mkSheet(n)), getUrl: () => "https://docs.google.com/x" }) };
 var ContentService = { createTextOutput: (t) => ({ setMimeType: () => t }), MimeType: { JSON: 1 } };
 </script>
@@ -77,6 +95,98 @@ reset(); saveFails = true; r = post(order());
 check('sheet down: honest failure, nothing emailed, lock released', !r.ok && sent.length === 0 && !held);
 reset(); lockFails = true; r = post(order());
 check('lock timeout: "busy, try again", nothing saved', !r.ok && r.error === 'Busy, please try again' && rows.length === 0);
+
+// ================= Clients tab: renewals, event pages, guest lists =================
+const day = (n) => { const d = new Date(); return isoDay(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)); };
+function clients(list) {
+  const sh = tabs.Clients = mkSheet('Clients');
+  sh.data.push(CLIENT_HEADERS.slice());
+  list.forEach((o) => sh.data.push(CLIENT_HEADERS.map((h) => (o[h] === undefined ? "" : o[h]))));
+  return sh;
+}
+const cell = (row, key) => tabs.Clients.data[row - 1][CLIENT_HEADERS.indexOf(key)];
+const to = (addr) => sent.filter((m) => m.to === addr);
+const wed = { client: "Sam & Alex", email: "host@example.com", plan: "event-premium", event_id: "smith-wedding", ends_on: day(200) };
+
+reset(); clients([wed]);
+post({ name: "G1", attending: "yes", guests: "2", event: "smith-wedding" });
+post({ name: "G2", attending: "yes", event: "Smith-Wedding" });
+post({ name: "G3", attending: "no", event: "smith-wedding" });
+post({ name: "Friend", message: "congrats", event: "smith-wedding" });
+post({ name: "G4", attending: "yes", event: "someone-else" });
+post({ name: "G5", attending: "yes", event: "../Clients" });
+check('event RSVPs go to their own tab', tabs['RSVPs: smith-wedding'] && tabs['RSVPs: smith-wedding'].data.length === 4, Object.keys(tabs).join('|'));
+check('event guestbook goes to its own tab', tabs['Guestbook: smith-wedding'] && tabs['Guestbook: smith-wedding'].data.length === 2);
+check('unknown or odd event ids go to the shared RSVPs tab', tabs.RSVPs && tabs.RSVPs.data.length === 3);
+reset(); clients([Object.assign({}, wed, { status: "cancelled" })]); post({ name: "G", attending: "yes", event: "smith-wedding" });
+check('cancelled event: RSVPs go to shared tab', !!tabs.RSVPs && !tabs['RSVPs: smith-wedding']);
+reset(); clients([wed]); readFails = true; r = post({ name: "G", attending: "yes", event: "smith-wedding" });
+check('Clients tab unreadable: RSVP still saved (shared tab), still ok', r.ok && !!tabs.RSVPs);
+
+reset(); clients([wed]);
+post({ name: "EVILNAME http://evil.example", attending: "yes", guests: "3", event: "smith-wedding" });
+post({ name: "G2", attending: "no", event: "smith-wedding" });
+dailyCheck();
+const key = cell(2, 'host_key');
+check('host key + link made', /^[a-f0-9]{32}$/.test(key) && cell(2, 'host_link') === WEB_APP_URL + '?event=smith-wedding&key=' + key);
+const hostMail = to('host@example.com');
+check('host gets link email + RSVP count email', hostMail.length === 2 && /guest list link/i.test(hostMail[0].subject) && /2 new responses/.test(hostMail[1].subject), hostMail.map((m) => m.subject).join('|'));
+check('RSVP email counts: 3 people coming, 1 can\'t', /So far: 3 people coming \(1 reply\), 1 can't make it/.test(hostMail[1].body), hostMail[1] && hostMail[1].body);
+check('no guest-typed text in host emails', !hostMail.some((m) => /EVIL|evil/.test(m.subject + m.body)));
+const summ = mine().filter((m) => /client update/.test(m.subject));
+check('you get one summary email', summ.length === 1 && /Guest list link sent/.test(summ[0].body));
+sent = []; dailyCheck();
+check('next day, nothing new: no emails at all', sent.length === 0);
+post({ name: "G3", attending: "yes", event: "smith-wedding" }); sent = []; dailyCheck();
+check('one more RSVP: "1 new response", now 4 people', to('host@example.com').length === 1 && /1 new response/.test(to('host@example.com')[0].subject) && /4 people coming/.test(to('host@example.com')[0].body));
+
+let pg = doGet({ parameter: { event: "smith-wedding", key } });
+check('guest list page shows totals and guests', pg.html && /<b>4<\/b>people coming/.test(pg.html) && /G3/.test(pg.html));
+const tag = "<" + "script>alert(1)<" + "/script>";
+post({ name: tag, attending: "yes", event: "smith-wedding" });
+pg = doGet({ parameter: { event: "smith-wedding", key } });
+check('script tags in guest names are shown as text', pg.html.indexOf(tag) === -1 && /&lt;script&gt;alert/.test(pg.html));
+check('wrong key: link not found', /Link not found/.test(doGet({ parameter: { event: "smith-wedding", key: "0".repeat(32) } }).html));
+check('missing key: link not found', /Link not found/.test(doGet({ parameter: { event: "smith-wedding" } }).html));
+check('plain visit still says running', JSON.parse(doGet({ parameter: {} })).ok === true && JSON.parse(doGet()).ok === true);
+
+reset(); clients([Object.assign({}, wed, { ends_on: day(10) })]); dailyCheck();
+check('event ending in 10 days: host heads-up once', to('host@example.com').filter((m) => /goes offline/.test(m.subject)).length === 1);
+sent = []; dailyCheck(); check('heads-up not repeated', to('host@example.com').length === 0);
+reset(); clients([Object.assign({}, wed, { ends_on: day(-1) })]); post({ name: "Late", attending: "yes", event: "smith-wedding" }); dailyCheck();
+check('event ended: you are told to take it down, host gets nothing', mine().some((m) => /Event page ended/.test(m.body)) && to('host@example.com').length === 0);
+sent = []; dailyCheck(); check('take-down note not repeated', mine().length === 0);
+reset(); clients([Object.assign({}, wed, { event_id: "" })]); dailyCheck();
+check('event with no event_id: you get a one-time note', /no event_id/.test((mine()[0] || {}).body));
+sent = []; dailyCheck(); check('no-event_id note not repeated', sent.length === 0);
+
+const basic = { client: "Joe's Cafe", email: "joe@example.com", plan: "business-basic", site: "joescafe.ca", renews_on: day(30) };
+reset(); clients([basic]); dailyCheck();
+const jm = to('joe@example.com');
+check('renewal 30 days out: reminder sent', jm.length === 1 && /renews next month/.test(jm[0].subject) && /\$280\/year/.test(jm[0].body) && /Square invoice/.test(jm[0].body));
+check('you get told the reminder went out', /Reminder sent: Joe's Cafe/.test((mine()[0] || {}).body));
+sent = []; dailyCheck(); check('30-day reminder not repeated', sent.length === 0);
+reset(); clients([Object.assign({}, basic, { renews_on: day(7) })]); RENEWALS['business-basic'].link = "https://square.link/u/TEST"; dailyCheck(); RENEWALS['business-basic'].link = "";
+check('7 days out: one reminder with the Square link', to('joe@example.com').length === 1 && /renews soon/.test(to('joe@example.com')[0].subject) && /square\.link\/u\/TEST/.test(to('joe@example.com')[0].body));
+sent = []; dailyCheck(); check('7-day reminder not repeated (and no late 30-day one)', sent.length === 0);
+reset(); clients([Object.assign({}, basic, { renews_on: day(45) })]); dailyCheck(); check('45 days out: nothing yet', sent.length === 0);
+reset(); clients([Object.assign({}, basic, { renews_on: day(-2) })]); dailyCheck();
+check('overdue: only you are told, once', to('joe@example.com').length === 0 && /Renewal date passed/.test((mine()[0] || {}).body));
+sent = []; dailyCheck(); check('overdue note not repeated', sent.length === 0);
+reset(); clients([Object.assign({}, basic, { renews_on: day(30) })]); dailyCheck(); tabs.Clients.data[1][CLIENT_HEADERS.indexOf('renews_on')] = day(30 + 365); sent = []; dailyCheck();
+check('after renewal (date moved a year), next year gets fresh reminders', sent.length === 0 && cell(2, 'sent').indexOf('r30:' + day(30)) !== -1);
+reset(); clients([Object.assign({}, basic, { renews_on: (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 20, 0, 0, 0); })() })]); dailyCheck();
+check('dates typed in the Sheet (real dates) work too', to('joe@example.com').length === 1);
+reset(); clients([Object.assign({}, basic, { status: "cancelled" }), Object.assign({}, basic, { status: "done", email: "d@example.com" })]); dailyCheck();
+check('cancelled / done clients are skipped', sent.length === 0);
+reset(); clients([Object.assign({}, basic, { email: "not an email" })]); dailyCheck();
+check('no valid email: you get a one-time note instead', /no valid email/.test((mine()[0] || {}).body)); sent = []; dailyCheck(); check('missing-email note not repeated', sent.length === 0);
+reset(); clients([basic, Object.assign({}, basic, { client: "Ann", email: "ann@example.com" })]); mailFailTo = "joe@example.com"; dailyCheck();
+check('one email fails: others still sent, failed one retried next day', to('ann@example.com').length === 1 && cell(2, 'sent') === "");
+mailFailTo = ""; sent = []; dailyCheck(); check('…and the retry goes out', to('joe@example.com').length === 1 && to('ann@example.com').length === 0);
+reset(); clients([basic]); docBusy = true; dailyCheck(); check('check already running: second one does nothing', sent.length === 0);
+reset(); dailyCheck(); check('no Clients tab yet: no errors, no emails', sent.length === 0);
+reset(); clients([basic]); dailyCheck(); post(order()); check('website orders still work alongside', rows.some((x) => x.tab === 'Orders') && mine().length === 2);
 out.unshift(pass + ' passed, ' + fail + ' failed');
 document.getElementById('r').textContent += out.join('\n');
 </script></body></html>'''

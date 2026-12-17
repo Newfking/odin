@@ -53,9 +53,10 @@ function doPost(e) {
     // One submission at a time, so two arriving together can't clash over
     // the header row, the same new tab, or the hourly count.
     const lock = LockService.getScriptLock();
-    // Up to 15s: long enough for a burst of RSVPs, short enough that the
-    // website (which waits 30s) still gets the answer.
-    lock.waitLock(15000);
+    // Up to 10s: long enough for a burst of RSVPs, short enough that the
+    // whole request (wait + save + emails) finishes well before the website
+    // gives up at 45s.
+    lock.waitLock(10000);
     try {
       // Check, save and count while holding the lock, so a burst of
       // requests can't all slip past the limit at once.
@@ -183,27 +184,49 @@ function notify(subject, data) {
   MailApp.sendEmail(opts);
 }
 
-/** Friendly confirmation to the customer, from your account. Replies come to you. */
-function confirmToCustomer(data) {
-  const email = String(data.email || "");
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return;
-  const line = (v, max) => String(v || "").replace(/[\r\n]+/g, " ").trim().slice(0, max);
-  const first = line(data.name, 40).split(" ")[0] || "there";
-  const ref = line(data.order_ref, 20);
-  const plan = line(data.plan_name, 80);
-  const isEvent = !!data.event_name;
+/**
+ * Friendly confirmation to the customer, from your account. Replies come to you.
+ * The form address is public, so this email contains NO text typed by the visitor:
+ * the plan name comes from the list below, and the order ref must look like ours.
+ * Limits stop it being used to flood someone's inbox or use up your email quota.
+ */
+const PLAN_NAMES = {
+  "business-basic": "Website + Basic",
+  "business-plus": "Website + Plus",
+  "event-basic": "Event Page",
+  "event-premium": "Event Plus",
+};
+const CONFIRMS_PER_HOUR = 20;     // customer confirmations per hour, all customers
+const EMAIL_QUOTA_RESERVE = 100;  // always keep this many daily emails for your own order alerts
 
+function confirmToCustomer(data) {
+  const email = String(data.email || "").toLowerCase();
+  const plan = PLAN_NAMES[data.plan];
+  const ref = String(data.order_ref || "");
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !plan || !/^UND-[A-Z0-9]{4,8}$/.test(ref)) return;
+
+  const cache = CacheService.getScriptCache();
+  const hourKey = "confirms_" + rateKey();
+  const sentThisHour = Number(cache.get(hourKey) || 0);
+  const perAddressKey = "confirmed_" + Utilities.base64EncodeWebSafe(email).slice(0, 200);
+  if (sentThisHour >= CONFIRMS_PER_HOUR) return;               // burst of orders: skip, you still get yours
+  if (cache.get(perAddressKey)) return;                        // one confirmation per address per hour
+  if (MailApp.getRemainingDailyQuota() <= EMAIL_QUOTA_RESERVE) return;
+  cache.put(hourKey, String(sentThisHour + 1), 3600);
+  cache.put(perAddressKey, "1", 3600);
+
+  const isEvent = String(data.plan).indexOf("event-") === 0;
   const body = [
-    "Hi " + first + ",",
+    "Hello,",
     "",
-    "Thanks for choosing Undiluted! We've received your order.",
+    "Thanks for choosing Undiluted! We've received your order details.",
     "",
     "Order ref: " + ref,
     "Plan: " + plan,
     "",
     "What happens next:",
-    "1. Payment: if you paid through Square, you'll get a separate receipt from Square. " +
-      "If not, we'll email you a secure Square invoice within one business day.",
+    "1. Payment: if you've paid through Square, you'll also get a receipt from Square. " +
+      "If you haven't paid yet, just reply to this email and we'll send you a secure Square invoice.",
     "2. Within one business day we'll get in touch to collect your content: " +
       (isEvent ? "photos, event details and anything else you'd like on your page." : "your logo, photos, hours, services and anything else you'd like on your site."),
     "3. You'll get a private preview link to review before anything goes live.",

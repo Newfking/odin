@@ -186,7 +186,7 @@
       const google = S.formEndpoint.includes("script.google.com");
       // Don't let a slow service leave the button spinning forever.
       const ctrl = typeof AbortController === "function" ? new AbortController() : null;
-      const timer = ctrl && setTimeout(() => ctrl.abort(), 30000);
+      const timer = ctrl && setTimeout(() => ctrl.abort(), 45000);
       const res = await fetch(S.formEndpoint, {
         method: "POST",
         signal: ctrl ? ctrl.signal : undefined,

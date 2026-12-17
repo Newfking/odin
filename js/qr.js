@@ -218,9 +218,10 @@
   // image in every browser, PNG export never gets blocked, and the SVG file embeds a PNG.
   let logoLoad = 0;
   const logoFail = () => { msg.className = "qr-msg warn"; msg.textContent = "Couldn't read that image. Try a PNG or JPG."; };
-  function flattenLogo(img) {
+  function flattenLogo(img, isSvg) {
     let w = img.naturalWidth || 512, h = img.naturalHeight || 512;
-    const k = Math.min(1, 512 / Math.max(w, h)); w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k));
+    // SVGs are drawn fresh at 512px (scaled up too, so they stay sharp); photos are only shrunk.
+    const k = isSvg ? 512 / Math.max(w, h) : Math.min(1, 512 / Math.max(w, h)); w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k));
     const c = document.createElement("canvas"); c.width = w; c.height = h;
     c.getContext("2d").drawImage(img, 0, 0, w, h);
     const url = c.toDataURL("image/png"); // throws if the browser refuses this image
@@ -237,7 +238,7 @@
       const img = new Image();
       img.onload = () => {
         if (ticket !== logoLoad) return; // a newer pick or "Remove logo" came first
-        try { logo = flattenLogo(img); } catch (_) { return logoFail(); }
+        try { logo = flattenLogo(img, f.type === "image/svg+xml" || /\.svg$/i.test(f.name)); } catch (_) { return logoFail(); }
         $("qr-logo-clear").hidden = false;
         update();
       };

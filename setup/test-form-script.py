@@ -207,8 +207,12 @@ dailyCheck(); { const lm = to('host@example.com').find((m) => /guest list link/i
 reset(); clients([Object.assign({}, basic, { autopay: "yes" })]); RENEWALS['business-basic'].link = "https://square.link/u/TEST"; dailyCheck(); RENEWALS['business-basic'].link = "";
 check('autopay client: reminder says nothing to do, no subscribe link', /Nothing to do/.test(to('joe@example.com')[0].body) && !/square\.link/.test(to('joe@example.com')[0].body));
 reset(); clients([Object.assign({}, basic, { autopay: "yes", renews_on: day(-1) })]); dailyCheck();
-check('autopay renewal passed: date moved a year, you are asked to check Square', cell(2, 'renews_on') === (() => { const d = toDate(day(-1)); return isoDay(new Date(d.getFullYear() + 1, d.getMonth(), d.getDate())); })() && /Autopay renewal/.test((mine()[0] || {}).body));
-sent = []; dailyCheck(); check('autopay: no repeat note, no early reminder for next year', sent.length === 0);
+check('autopay date passed: date NOT moved, you are asked to check Square then Mark renewed', cell(2, 'renews_on') === day(-1) && /Autopay renewal.*Check the payment in Square.*Mark selected client renewed/.test((mine()[0] || {}).body));
+sent = []; dailyCheck(); check('autopay: no repeat note the next day', sent.length === 0);
+reset(); clients([Object.assign({}, basic, { renews_on: day(-8), sent: "due:" + day(-8) })]); dailyCheck();
+check('still unpaid a week later: you get a reminder', /8 days past due/.test((mine()[0] || {}).body));
+reset(); clients([Object.assign({}, basic, { renews_on: day(-1), sent: "due:" + day(-1) })]); tabs.Clients.data[1][CLIENT_HEADERS.indexOf('autopay')] = 'yes'; dailyCheck();
+check('autopay switched on after the note: no error, no duplicate same week', sent.length === 0);
 reset(); clients([basic]); activeSheet = tabs.Clients; activeRange = { getRow: () => 2, getNumRows: () => 1 }; markRenewed();
 check('Mark renewed moves the date one year', cell(2, 'renews_on') === (() => { const d = toDate(day(30)); return isoDay(new Date(d.getFullYear() + 1, d.getMonth(), d.getDate())); })() && /Joe's Cafe/.test(ui.alerts.pop()));
 out.unshift(pass + ' passed, ' + fail + ' failed');

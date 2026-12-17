@@ -296,6 +296,7 @@ function reply(obj) {
 // ends_on (event pages), event_id (event pages, e.g. smith-wedding), status, notes.
 // autopay: "yes" once a client is on the yearly Square subscription (Square charges them
 // automatically, so their reminder says so instead of sending the subscribe link again).
+// Either way, renews_on only moves when you use "Mark selected client renewed".
 // The script fills in: host_link, host_key, rsvp_count, sent (what it has already emailed).
 // status: blank or "active" = checked daily. "done" / "cancelled" = ignored.
 
@@ -404,16 +405,19 @@ function checkClient(c, client, today, forYou) {
       sendRenewalReminder(client, plan, email, due, days, autopay);
       mark("r30:" + iso);
       forYou.push("Reminder sent: " + name + " (" + RENEWALS[plan].name + ") renews " + niceDay(due) + ".");
-    } else if (days < 0 && sent.indexOf("due:" + iso) === -1 && autopay) {
-      // Square charges subscription clients itself: move the date on a year and ask you to confirm.
-      mark("due:" + iso);
-      setCell(c, client, "renews_on", isoDay(new Date(due.getFullYear() + 1, due.getMonth(), due.getDate())));
-      forYou.push("Autopay renewal: Square should have charged " + name + " on " + niceDay(due) + ". Check the payment in " +
-        "Square. Their renews_on has been moved to next year. If the payment failed, contact them.");
-    } else if (days < 0 && sent.indexOf("due:" + iso) === -1) {
-      mark("due:" + iso);
-      forYou.push("Renewal date passed: " + name + " was due " + niceDay(due) + ". Once they've paid, select their row " +
-        "and use Undiluted -> Mark selected client renewed. If they're not renewing, set status to cancelled.");
+    } else if (days < 0) {
+      // Past due. The date only moves when you click "Mark renewed" (after checking the payment),
+      // so a failed or cancelled payment can't quietly push it a year ahead. Reminds you weekly.
+      const week = Math.floor((-days - 1) / 7);
+      const key = "due:" + iso + (week ? "#" + week : "");
+      if (sent.indexOf(key) === -1) {
+        mark(key);
+        forYou.push((autopay
+          ? "Autopay renewal: Square should have charged " + name + " on " + niceDay(due) + ". Check the payment in Square, "
+          : "Renewal date passed: " + name + " was due " + niceDay(due) + ". Once they've paid, ") +
+          "select their row and use Undiluted -> Mark selected client renewed. If they're not renewing, set status to cancelled." +
+          (week ? " (Reminder: " + (-days) + " days past due.)" : ""));
+      }
     }
     return;
   }

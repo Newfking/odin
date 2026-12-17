@@ -54,7 +54,8 @@ every morning around 8am and only emails you on days something needs attention.
   link from `RENEWALS` in the script (or "we'll send an invoice" if blank). After they pay,
   select their row → **Undiluted → Mark selected client renewed** (moves the date a year).
   If they paid with the subscription link, also set `autopay` to `yes`: from then on their
-  reminder says Square charges them automatically, and the date moves on by itself each year.
+  reminder says Square charges them automatically. The date still only moves when you click
+  Mark renewed (after you've seen the payment in Square). Unpaid renewals are flagged weekly.
 - **Event pages:** set `ENDPOINT` (same URL as `formEndpoint`) and `EVENT_ID` in their page.
   Their RSVPs then go to a tab like `RSVPs: smith-wedding`. The host is emailed a private
   guest-list link (live totals, printable), a count on days new RSVPs arrive, and a heads-up

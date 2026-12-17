@@ -366,15 +366,22 @@ function markSubscribed() {
   const range = sh.getActiveRange();
   const today = toDate(new Date());
   const next = isoDay(new Date(today.getFullYear() + 1, today.getMonth(), today.getDate()));
-  const done = [];
+  const done = [], skipped = [];
   for (let r = Math.max(range.getRow(), 2); r < range.getRow() + range.getNumRows(); r++) {
     if (!RENEWALS[String(sh.getRange(r, cols.plan + 1).getValue()).trim()]) continue;
+    const who = sh.getRange(r, cols.client + 1).getValue() || "row " + r;
+    if (/^(yes|y|true|1)$/i.test(String(sh.getRange(r, cols.autopay + 1).getValue()).trim())) {
+      skipped.push(who);
+      continue;
+    }
+    const old = toDate(sh.getRange(r, cols.renews_on + 1).getValue());
     sh.getRange(r, cols.autopay + 1).setValue("yes");
     sh.getRange(r, cols.renews_on + 1).setValue(next);
-    done.push(sh.getRange(r, cols.client + 1).getValue() || "row " + r);
+    done.push(who + " (" + (old ? isoDay(old) : "no date") + " -> " + next + ")");
   }
-  ui.alert(done.length ? "Autopay on, next renewal " + next + ": " + done.join(", ")
-    : "Select a website client's row (business-basic or business-plus) first.");
+  ui.alert((done.length ? "Autopay on: " + done.join(", ") + "." : "No rows changed.") +
+    (skipped.length ? " Already on autopay, left alone: " + skipped.join(", ") + " (use Mark renewed after each yearly charge)." : "") +
+    (done.length || skipped.length ? "" : " Select a website client's row (business-basic or business-plus) first."));
 }
 
 /**
@@ -415,22 +422,22 @@ function checkClient(c, client, today, forYou) {
     if (!due) return;
     const iso = isoDay(due), days = daysBetween(today, due);
     const autopay = /^(yes|y|true|1)$/i.test(String(client.get("autopay")).trim());
-    // The renewal links are yearly Square SUBSCRIPTIONS. A client is only ever sent one in a single
-    // renewal cycle: if they got one in an earlier year and autopay still isn't set, they may already
-    // be subscribed, so they get no link (no double subscription) and you're asked to check Square.
-    const linkedBefore = sent.some((k) => k.indexOf("sublink:") === 0 && k !== "sublink:" + iso);
+    // The renewal links are yearly Square SUBSCRIPTIONS. Each client is sent the link ONCE, ever,
+    // so nobody can be talked into subscribing twice. After that, reminders carry no link and,
+    // until autopay is set, you're asked to check Square.
+    const linkedBefore = sent.some((k) => k === "sublink" || k.indexOf("sublink:") === 0);
     const mode = autopay ? "autopay" : RENEWALS[plan].link && !linkedBefore ? "link" : "invoice";
     const remind = (label) => {
       sendRenewalReminder(client, plan, email, due, days, mode);
       mark(label + ":" + iso);
-      if (mode === "link" && sent.indexOf("sublink:" + iso) === -1) mark("sublink:" + iso);
+      if (mode === "link") mark("sublink");
       forYou.push("Reminder sent: " + name + " (" + RENEWALS[plan].name + ") renews " + niceDay(due) + "." + (
-        mode === "link" ? " It included the Square subscription link. When their subscription shows in Square, select " +
-          "their row and use Undiluted -> Mark selected client subscribed." : ""));
+        mode === "link" ? " It included the Square subscription link (sent once only). When their subscription shows in " +
+          "Square, select their row and use Undiluted -> Mark selected client subscribed." : ""));
       if (mode === "invoice" && linkedBefore && sent.indexOf("subcheck:" + iso) === -1) {
         mark("subcheck:" + iso);
-        forYou.push(name + " was sent the subscription link in an earlier year but autopay isn't set. Check Square: if " +
-          "they're subscribed, use Mark selected client subscribed. If not, send them a Square invoice.");
+        forYou.push(name + " was sent the subscription link before, but autopay isn't set. Check Square: if they're " +
+          "subscribed, use Mark selected client subscribed. If not, send them a Square invoice.");
       }
     };
     const noEmail = () => {
@@ -535,7 +542,7 @@ function sendRenewalReminder(client, plan, email, due, days, mode) {
     mode === "autopay" ? "You're on automatic yearly renewal, so Square will charge the card on file around then. Nothing to do."
       : mode === "link" ? "You can renew securely through Square any time before then: " + r.link + "\n" +
         "It's a yearly subscription: Square charges " + r.price.replace("/year", "") + " the day you sign up, then once a year on that date. Cancel anytime."
-      : "We'll email you a secure Square invoice before then. (Already on automatic renewal? Then there's nothing to do.)", "",
+      : "Already on automatic renewal with us? Then there's nothing to do. Otherwise, we'll email you a secure Square invoice before then.", "",
     "Want to change plans or stop? Just reply and let us know. No hidden fees, ever.",
   ]);
 }

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The MacDonald Family Reunion</title>
+<meta name="description" content="The MacDonald family reunion weekend: schedule, places to stay, what to bring and RSVP.">
+<script>if (window.self !== window.top) document.documentElement.classList.add("in-frame");</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Work+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --red:#b23a2b; --forest:#2f4a3a; --mustard:#e0a526; --paper:#fbf4e6; --ink:#2a2522; --line:#e6d8bd; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:"Work Sans", system-ui, sans-serif; color:var(--ink); background:var(--paper); line-height:1.65; }
+  h1,h2,h3 { font-family:"Abril Fatface", Georgia, serif; font-weight:400; line-height:1.05; margin:0 0 .4em; }
+  a { color:var(--red); }
+  .wrap { width:min(1080px, 100% - 40px); margin-inline:auto; }
+  .hero { min-height:92vh; display:grid; place-items:center; text-align:center; padding:70px 20px; color:#fff; position:relative; overflow:hidden;
+    background: linear-gradient(rgba(42,37,34,.25), rgba(42,37,34,.55)), repeating-linear-gradient(90deg, var(--red) 0 60px, #9b2f22 60px 120px), var(--red); }
+  .hero::after { content:""; position:absolute; inset:0; background: repeating-linear-gradient(0deg, transparent 0 60px, rgba(47,74,58,.45) 60px 120px); mix-blend-mode:multiply; }
+  .hero-in { position:relative; z-index:1; background:rgba(251,244,230,.96); color:var(--ink); padding:50px clamp(24px, 5vw, 64px); max-width:720px; border-radius:6px; box-shadow:0 30px 80px -20px rgba(0,0,0,.55); }
+  .hero-in::before { content:""; position:absolute; inset:10px; border:2px solid var(--line); border-radius:4px; pointer-events:none; }
+  .kicker { letter-spacing:.3em; text-transform:uppercase; font-size:.78rem; font-weight:700; color:var(--forest); }
+  .hero h1 { font-size:clamp(2.8rem, 8vw, 5.4rem); margin:10px 0; color:var(--red); }
+  .hero .dates { font-size:1.25rem; font-weight:500; margin-bottom:6px; }
+  .hero p { margin:0 auto 22px; max-width:500px; }
+  .count { display:flex; gap:10px; justify-content:center; margin:22px 0 26px; flex-wrap:wrap; }
+  .count div { border:2px solid var(--forest); border-radius:6px; padding:10px 16px; min-width:84px; background:#fff; }
+  .count b { display:block; font-family:"Abril Fatface", serif; font-size:2rem; line-height:1; color:var(--forest); }
+  .count span { font-size:.72rem; text-transform:uppercase; letter-spacing:.14em; }
+  .btn { display:inline-block; background:var(--forest); color:#fff; padding:15px 30px; border-radius:6px; text-decoration:none; font-weight:700; border:0; cursor:pointer; font:inherit; font-weight:700; transition:.2s; }
+  .btn:hover { background:#233a2c; transform:translateY(-2px); }
+  section { padding:90px 0; }
+  .center { text-align:center; max-width:640px; margin:0 auto 46px; }
+  h2 { font-size:clamp(2.2rem, 5vw, 3.4rem); color:var(--forest); }
+  .days { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+  @media (max-width:860px){ .days { grid-template-columns:1fr; } }
+  .day { background:#fff; border:1px solid var(--line); border-top:6px solid var(--red); border-radius:6px; padding:28px; }
+  .day:nth-child(2) { border-top-color:var(--mustard); }
+  .day:nth-child(3) { border-top-color:var(--forest); }
+  .day h3 { font-size:1.6rem; margin-bottom:2px; }
+  .day .date { font-weight:700; color:#8a7b66; margin-bottom:14px; font-size:.9rem; letter-spacing:.06em; text-transform:uppercase; }
+  .day ul { list-style:none; padding:0; margin:0; display:grid; gap:10px; }
+  .day li { display:grid; grid-template-columns:72px 1fr; gap:10px; }
+  .day li b { color:var(--red); }
+  .green { background:var(--forest); color:#f3ecdd; }
+  .green h2 { color:var(--mustard); }
+  .stay { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  @media (max-width:860px){ .stay { grid-template-columns:1fr; } }
+  .stay div { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.15); border-radius:6px; padding:24px; }
+  .stay h3 { font-size:1.3rem; color:#fff; }
+  .stay p { margin:0; }
+  .bring { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
+  .bring span { background:#fff; border:1px solid var(--line); border-radius:999px; padding:9px 18px; }
+  .rsvp form { max-width:640px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .rsvp .full { grid-column:1 / -1; }
+  @media (max-width:560px){ .rsvp form { grid-template-columns:1fr; } }
+  .rsvp label { font-weight:700; font-size:.85rem; display:block; margin-bottom:4px; }
+  .rsvp input, .rsvp select, .rsvp textarea { width:100%; padding:13px 15px; border:1px solid #d7c6a6; border-radius:6px; font:inherit; background:#fff; }
+  .rsvp input:focus, .rsvp select:focus, .rsvp textarea:focus { outline:2px solid var(--mustard); border-color:transparent; }
+  .rsvp .msg { text-align:center; font-family:"Abril Fatface", serif; font-size:1.7rem; color:var(--forest); }
+  footer { text-align:center; padding:40px 0 90px; font-size:.9rem; }
+  .und-demo { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:9999; background:#0b0d12; color:#fff; font:500 13px/1.4 system-ui, sans-serif; padding:10px 18px; border-radius:999px; box-shadow:0 10px 30px rgba(0,0,0,.35); white-space:nowrap; }
+  .und-demo a { color:#ffc23d; text-decoration:none; font-weight:600; }
+  .in-frame .und-demo { display:none; }
+  @media (max-width:760px){ .und-demo { white-space:normal; width:calc(100% - 32px); text-align:center; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <div class="kicker">Four generations · one big weekend</div>
+    <h1>The MacDonald Family Reunion</h1>
+    <div class="dates" id="dates">Friday – Sunday</div>
+    <p>Cousins, aunts, uncles and the ones we only see at weddings: it's been too long. Come home for a weekend of food, stories and the annual softball grudge match.</p>
+    <div class="count" id="countdown" data-days="60">
+      <div><b data-u="d">0</b><span>days</span></div>
+      <div><b data-u="h">0</b><span>hours</span></div>
+      <div><b data-u="m">0</b><span>mins</span></div>
+    </div>
+    <a class="btn" href="#rsvp">RSVP for your family</a>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="center"><h2>The weekend</h2><p>Come for one day or all three. Everything is at Lakeside Park unless it says otherwise. <a href="https://www.google.com/maps" target="_blank" rel="noopener"><b>Get directions →</b></a></p></div>
+    <div class="days">
+      <div class="day"><h3>Friday</h3><div class="date" data-day="0">Arrival</div>
+        <ul><li><b>4:00pm</b><span>Check in &amp; name tags</span></li><li><b>6:00pm</b><span>Welcome supper: fish fry</span></li><li><b>8:30pm</b><span>Bonfire &amp; old photo slideshow</span></li></ul></div>
+      <div class="day"><h3>Saturday</h3><div class="date" data-day="1">The big day</div>
+        <ul><li><b>10:00am</b><span>Family photo (wear your shirt!)</span></li><li><b>11:00am</b><span>Softball: East vs. West</span></li><li><b>5:00pm</b><span>Potluck supper &amp; cake</span></li><li><b>8:00pm</b><span>Kitchen party with live music</span></li></ul></div>
+      <div class="day"><h3>Sunday</h3><div class="date" data-day="2">Farewell</div>
+        <ul><li><b>10:00am</b><span>Pancake breakfast</span></li><li><b>12:00pm</b><span>Family tree update &amp; goodbyes</span></li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="green">
+  <div class="wrap">
+    <div class="center"><h2>Places to stay</h2><p>Book early: it's a busy weekend in town.</p></div>
+    <div class="stay">
+      <div><h3>Lakeside Cabins</h3><p>Right at the park. Mention "MacDonald" for the family rate.</p></div>
+      <div><h3>Harbour Inn</h3><p>10 minutes away. Breakfast included and lots of parking.</p></div>
+      <div><h3>Camping</h3><p>Free tent and RV spots on the field. Bring your own gear.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="center"><h2>Please bring</h2></div>
+    <div class="bring"><span>🥗 A dish for the potluck</span><span>📸 Old family photos</span><span>🧢 A ball glove</span><span>🪑 Lawn chairs</span><span>🎸 Instruments</span><span>🧥 A warm sweater</span></div>
+  </div>
+</section>
+
+<section class="rsvp" id="rsvp" style="background:#f3e8d2;">
+  <div class="wrap">
+    <div class="center" style="margin-bottom:30px;"><h2>RSVP</h2><p>One form per household is perfect. We'll use it to plan food, shirts and the photo.</p></div>
+    <form id="rsvp-form">
+      <div><label for="r-name">Your name</label><input id="r-name" name="name" required></div>
+      <div><label for="r-branch">Family branch</label><input id="r-branch" name="branch" placeholder="e.g. Grandpa Angus's side"></div>
+      <div><label for="r-guests">How many in your group?</label><input id="r-guests" name="guests" type="number" min="1" max="15" value="2"></div>
+      <div><label for="r-days">Which days?</label>
+        <select id="r-days" name="days"><option>All weekend</option><option>Friday only</option><option>Saturday only</option><option>Saturday &amp; Sunday</option><option>Can't make it</option></select></div>
+      <div class="full"><label for="r-shirt">T-shirt sizes</label><input id="r-shirt" name="shirt_sizes" placeholder="e.g. 2 adult L, 1 kids M"></div>
+      <div class="full"><label for="r-note">Allergies or notes</label><textarea id="r-note" name="notes" rows="3"></textarea></div>
+      <button class="btn full" type="submit">Send our RSVP</button>
+    </form>
+  </div>
+</section>
+
+<footer>Reunion page by <a href="../index.html"><b>Undiluted</b></a></footer>
+
+<div class="und-demo">Live demo by <a href="../index.html">Undiluted</a> · every site we build is custom · <a href="../order.html?plan=event-premium">Get your own →</a></div>
+
+<script>
+  // Countdown. For a real event set data-date="2027-07-30T16:00:00" (the Friday) on #countdown.
+  // The demo uses data-days so it always shows a future date.
+  const el = document.getElementById("countdown");
+  let target;
+  if (el.dataset.date) target = new Date(el.dataset.date);
+  else {
+    target = new Date();
+    target.setDate(target.getDate() + parseInt(el.dataset.days, 10));
+    target.setDate(target.getDate() + ((5 - target.getDay() + 7) % 7)); // next Friday
+    target.setHours(16, 0, 0, 0);
+  }
+  const fmt = (d, o) => d.toLocaleDateString("en-CA", o);
+  const sun = new Date(target); sun.setDate(sun.getDate() + 2);
+  document.getElementById("dates").textContent = fmt(target, { month: "long", day: "numeric" }) + " – " + fmt(sun, { month: "long", day: "numeric", year: "numeric" });
+  document.querySelectorAll("[data-day]").forEach((d) => {
+    const x = new Date(target); x.setDate(x.getDate() + parseInt(d.dataset.day, 10));
+    d.textContent = fmt(x, { month: "long", day: "numeric" }) + " · " + d.textContent;
+  });
+  const set = (u, v) => (el.querySelector('[data-u="' + u + '"]').textContent = v);
+  function tick() {
+    let s = Math.max(0, Math.floor((target - new Date()) / 1000));
+    set("d", Math.floor(s / 86400)); s %= 86400;
+    set("h", Math.floor(s / 3600)); s %= 3600;
+    set("m", Math.floor(s / 60));
+  }
+  tick(); setInterval(tick, 30000);
+
+  // RSVP: set ENDPOINT to a Google Apps Script web app URL (see setup/google-sheets-form.gs)
+  // or a Formspree URL. Each RSVP is emailed and, with Google, added to a Sheet: your guest list.
+  const ENDPOINT = "";
+  document.getElementById("rsvp-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target));
+    if (ENDPOINT) { try { await fetch(ENDPOINT, { method: "POST", headers: ENDPOINT.includes("script.google.com") ? { "Content-Type": "text/plain;charset=utf-8" } : { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(data) }); } catch (_) {} }
+    const name = data.name.replace(/[<>&]/g, "");
+    e.target.outerHTML = '<p class="msg">' + (data.days === "Can't make it" ? "We'll miss you, " + name + ". Thanks for letting us know." : "Thanks, " + name + "! Can't wait to see you.") + "</p>";
+  });
+</script>
+</body>
+</html>

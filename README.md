@@ -8,14 +8,14 @@ small businesses (and pages for events). Hosted free on GitHub Pages (see `CNAME
 | Path | What it is |
 |---|---|
 | `index.html` | Home page: services, pricing, how it works, FAQ, contact |
-| `portfolio.html` | All templates with live previews |
+| `portfolio.html` | Live demos (example sites, every client site is custom) |
 | `order.html` | Order form → Square checkout |
 | `thanks.html` | Where Square sends customers after they pay |
 | `terms-and-services.html` | Terms of service & privacy |
-| `js/config.js` | **The one file you edit**: prices, plans, Square links, email, templates |
+| `js/config.js` | **The one file you edit**: prices, plans, renewals, Square links, email, demos |
 | `js/main.js` | Site behaviour (you shouldn't need to touch this) |
 | `style.css` | Main site styles |
-| `templates/*.html` | Demo client sites. Each is one self-contained file. |
+| `templates/*.html` | Live demo sites. Each is one self-contained file. |
 
 ## Setup checklist
 
@@ -42,31 +42,48 @@ Until one is set, forms fall back to opening the visitor's email app.
 The site uses **Square Payment Links**. Square hosts the checkout page, so no server
 or API keys are needed and card details never touch your site.
 
-For each plan in `js/config.js`:
+**Plans (paid when the customer orders).** Make one-time links in Square for each plan in
+`js/config.js` and paste each into that plan's `squareLink`:
+
+| Plan id | Price | What it includes |
+|---|---|---|
+| `business-basic` | $780 | Website + first year of Basic |
+| `business-plus` | $1,020 | Website + first year of Plus |
+| `event-basic` | $120 | Event Page, online 6 months |
+| `event-premium` | $220 | Event Plus, online 12 months, domain for 1 year |
+
+**Renewals (sent later).** Make these links too and paste them into `renewals`. They're not
+shown on the site: email the right one to the customer when their first period ends.
+
+| Renewal | Price | Square link type |
+|---|---|---|
+| Basic | $280/year | Subscription, billed yearly |
+| Plus | $560/year | Subscription, billed yearly |
+| Keep an event page online | $60/year | One-time (or yearly subscription) |
+| Keep an event page + domain | $100/year | One-time (or yearly subscription) |
+
+For every link:
 1. Square Dashboard → **Online Checkout** (or *Payment links*) → **Create link**.
-2. **One-time plans** (`business-launch`, `event-basic`, `event-premium`):
-   choose *Collect a payment / sell an item*, set the name and price.
-   **Basic Plan** (`basic-plan`) and **Care Plan** (`care-plan`): choose *Subscription*, $60 and $120 monthly.
-   A new website order pays the $700 link; the customer's chosen monthly plan is recorded in the
-   order email. Send them that plan's subscription link when the site launches.
-3. Under checkout options, turn on **Ask for buyer's name, email & phone**.
-4. Set **Redirect after checkout** to `https://undiluted.ca/thanks.html`.
-5. Copy the link (e.g. `https://square.link/u/AbC123`) and paste it into that plan's `squareLink`.
+2. Turn on **Ask for buyer's name, email & phone**.
+3. Set **Redirect after checkout** to `https://undiluted.ca/thanks.html`.
+4. Copy the link (e.g. `https://square.link/u/AbC123`) into `js/config.js`.
+
+Square links have a fixed price, so **whenever you change a price, make a new link**.
 
 If a plan's `squareLink` is empty, the order page still collects the details and tells
 the customer you'll email a Square **invoice**. That's handy for custom quotes or deposits.
 
-**Tip:** Want a 50% deposit instead of full payment? Make the Square link for $350 and
+**Tip:** Want a 50% deposit instead of full payment? Make the Square link for $390 and
 change the plan's `note` to say "50% deposit today, balance at launch". Send the balance as a
 Square invoice when you launch.
 
 ### 4. Change prices or plans
 Edit `plans` in `js/config.js`. The home page cards, order page and totals all update
-automatically. Remember to update the matching Square link's price too.
+automatically. Make a new Square link for any price you change.
 
 ## Making a site for a client
 
-1. Copy the closest template, e.g. `templates/cafe.html` → a new repo/folder for the client.
+1. Start from the closest demo, e.g. `templates/cafe.html` → a new repo/folder for the client.
 2. Delete the `<div class="und-demo">…</div>` banner at the bottom.
 3. Swap the name, colours (`:root` variables at the top of the `<style>`), text, hours, phone and address.
 4. Swap the demo photos (in `images/templates/`, from Pexels, see `CREDITS.md`) for the client's own photos.
@@ -75,7 +92,7 @@ automatically. Remember to update the matching Square link's price too.
 7. Register the client's domain (in their name) and point it at the host.
 8. Submit the site in **Google Search Console** so it gets indexed quickly.
 
-To add a template to the portfolio, drop the file in `templates/` and add an entry to
+To add a live demo to the portfolio, drop the file in `templates/` and add an entry to
 `templates` in `js/config.js`.
 
 ## Running locally

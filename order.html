@@ -23,7 +23,7 @@
       <ul class="nav-links" id="nav-links">
         <li><a href="index.html#services">Services</a></li>
         <li><a href="index.html#pricing">Pricing</a></li>
-        <li><a href="portfolio.html">Templates</a></li>
+        <li><a href="portfolio.html">Live demos</a></li>
         <li><a href="index.html#faq">FAQ</a></li>
         <li><a href="index.html#contact">Contact</a></li>
         <li><a class="btn btn-primary" href="order.html">Get started</a></li>
@@ -46,11 +46,6 @@
           <div class="order-block">
             <h2 class="step-label"><span>1</span>Choose your plan</h2>
             <div id="plan-options"></div>
-
-            <div id="monthly-choice" class="business-only" style="margin-top:26px;">
-              <div class="plan-group-title">Pick your monthly plan <span style="text-transform:none; letter-spacing:0; font-weight:400;">(starts when your site goes live)</span></div>
-              <div class="plan-options" id="monthly-options"></div>
-            </div>
 
             <div style="margin-top:26px;">
               <div class="plan-group-title">Add-ons <span style="text-transform:none; letter-spacing:0; font-weight:400;">(optional, invoiced separately)</span></div>
@@ -127,20 +122,13 @@
                 <input id="o-venue" name="venue" type="text">
               </div>
 
-              <div class="field">
-                <label for="template">Template <span class="opt">(optional)</span></label>
-                <select id="template" name="template">
-                  <option value="">Not sure yet / custom</option>
-                </select>
-                <div class="hint"><a href="portfolio.html" target="_blank" rel="noopener">Browse templates ↗</a></div>
-              </div>
-              <div class="field">
+              <div class="field full">
                 <label for="o-colors">Colours or style you like <span class="opt">(optional)</span></label>
                 <input id="o-colors" name="style" type="text" placeholder="e.g. navy & gold, clean and modern">
               </div>
               <div class="field full">
                 <label for="o-notes">Tell us about it</label>
-                <textarea id="o-notes" name="notes" placeholder="What you do, who your customers are, anything you'd like on the site. Links to sites you like are helpful too."></textarea>
+                <textarea id="o-notes" name="notes" placeholder="What you do, who your customers are, anything you'd like on the site. Links to sites you like (or any of our live demos) are helpful too."></textarea>
               </div>
               <div class="hp" aria-hidden="true"><input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
               <div class="full">
@@ -157,9 +145,8 @@
           <h3>Order summary</h3>
           <div class="summary-row"><span>Plan</span><b id="sum-name">—</b></div>
           <div class="summary-row"><span class="muted" id="sum-note"></span></div>
-          <div class="summary-row" id="sum-monthly-row"><span>Monthly</span><b id="sum-monthly">—</b></div>
           <div class="summary-row" id="sum-addons-row" hidden><span>Add-ons</span><b id="sum-addons" style="text-align:right;">—</b></div>
-          <div class="summary-total"><span><span id="sum-label">Due today</span> <small class="muted" id="sum-per"></small></span><b id="sum-total">—</b></div>
+          <div class="summary-total"><span id="sum-label">Due today</span><b id="sum-total">—</b></div>
           <p class="muted" id="sum-later" style="font-size:.85rem; margin:-10px 0 18px;"></p>
           <button class="btn btn-primary btn-block" type="submit" id="pay-btn">Continue to secure payment →</button>
           <div class="form-status" id="order-status" role="status" aria-live="polite"></div>
@@ -184,14 +171,13 @@
           <h4>Services</h4>
           <ul>
             <li><a href="index.html#pricing">Business websites</a></li>
-            <li><a href="index.html#pricing">Monthly plans</a></li>
             <li><a href="index.html#pricing">Event pages</a></li>
           </ul>
         </div>
         <div>
           <h4>Company</h4>
           <ul>
-            <li><a href="portfolio.html">Templates</a></li>
+            <li><a href="portfolio.html">Live demos</a></li>
             <li><a href="index.html#faq">FAQ</a></li>
             <li><a href="index.html#contact">Contact</a></li>
           </ul>
@@ -200,14 +186,13 @@
           <h4>Get started</h4>
           <ul>
             <li><a href="order.html">Order online</a></li>
-            <li><a href="order.html?plan=basic-plan">Monthly plan (existing sites)</a></li>
             <li><a href="terms-and-services.html">Terms &amp; privacy</a></li>
           </ul>
         </div>
       </div>
       <div class="footer-bottom">
         <span>&copy; <span data-year>2026</span> Undiluted. All rights reserved.</span>
-        <span class="ca"><svg class="flag" viewBox="0 0 100 50" role="img" aria-label="Canadian flag"><rect width="100" height="50" fill="#fff"/><rect width="25" height="50" fill="#d52b1e"/><rect x="75" width="25" height="50" fill="#d52b1e"/><polygon transform="translate(30 5) scale(.4)" fill="#d52b1e" points="50,5 56,18 63,14 60,36 72,24 75,30 88,27 84,40 92,44 70,60 73,68 53,65 52,92 48,92 47,65 27,68 30,60 8,44 16,40 12,27 25,30 28,24 40,36 37,14 44,18"/></svg>Proudly Canadian · Payments securely processed by Square.</span>
+        <span>Payments securely processed by Square.</span>
       </div>
     </div>
   </footer>

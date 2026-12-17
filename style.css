@@ -335,34 +335,32 @@ p { margin: 0 0 1em; }
 .icon.ember { background: rgba(255, 122, 26, .12); color: var(--ember); }
 .icon svg { width: 24px; height: 24px; }
 
-/* ---------- Canada ---------- */
+/* ---------- Canadian-owned badge ---------- */
 .flag { width: 30px; height: 15px; border-radius: 2px; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(255,255,255,.15); }
 .ca { display: inline-flex; align-items: center; gap: 8px; }
 .hero-points li.ca::before { content: none; }
-.canada {
-  display: grid;
-  grid-template-columns: 260px 1fr;
-  gap: 48px;
-  align-items: center;
+/* ---------- Why Undiluted ---------- */
+.why {
   border: 1px solid var(--line);
   border-radius: 28px;
   padding: 48px;
   background:
-    radial-gradient(500px 260px at 0% 50%, rgba(213, 43, 30, .16), transparent 70%),
+    radial-gradient(520px 260px at 10% 0%, rgba(64, 224, 208, .10), transparent 70%),
+    radial-gradient(520px 260px at 90% 100%, rgba(244, 185, 66, .10), transparent 70%),
     var(--surface);
 }
-.canada-flag .flag { width: 100%; height: auto; aspect-ratio: 2 / 1; border-radius: 10px; box-shadow: 0 20px 50px -15px rgba(213,43,30,.55); }
-.canada h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
-.canada .lead { margin-bottom: 24px; }
-.canada-points { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; }
-.canada-points li { border-left: 2px solid #d52b1e; padding-left: 14px; }
-.canada-points b { display: block; }
-.canada-points span { color: var(--muted); font-size: .93rem; }
-@media (max-width: 860px) {
-  .canada { grid-template-columns: 1fr; padding: 32px 24px; gap: 28px; }
-  .canada-flag { max-width: 200px; }
-  .canada-points { grid-template-columns: 1fr; }
+.why .section-head h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.why-points { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; }
+.why-points li { display: flex; flex-direction: column; gap: 6px; }
+.why-points b { font-size: 1.05rem; }
+.why-points span:not(.why-ic) { color: var(--muted); font-size: .92rem; }
+.why-ic {
+  width: 40px; height: 40px; border-radius: 12px; margin-bottom: 6px;
+  display: grid; place-items: center; font-weight: 700;
+  background: rgba(255,255,255,.06); border: 1px solid var(--line);
 }
+@media (max-width: 1000px) { .why-points { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .why { padding: 32px 22px; } .why-points { grid-template-columns: 1fr; } }
 
 /* ---------- Pricing ---------- */
 .price-tabs {
@@ -392,6 +390,8 @@ p { margin: 0 0 1em; }
   max-width: 1120px;
   margin: 0 auto;
 }
+/* two plans side by side: keep the cards from getting too wide */
+.price-grid:has(> :nth-child(2):last-child) { max-width: 880px; }
 .price-card {
   position: relative;
   background: linear-gradient(180deg, var(--surface), var(--bg-2));
@@ -427,7 +427,7 @@ p { margin: 0 0 1em; }
 .price .amount { font: 700 3rem/1 var(--font-head); letter-spacing: -0.03em; }
 .price .per { color: var(--muted); font-size: 1rem; }
 .price-note { color: var(--muted); font-size: .85rem; margin-bottom: 22px; }
-.features { list-style: none; padding: 0; margin: 0 0 28px; display: grid; gap: 10px; flex: 1; }
+.features { list-style: none; padding: 0; margin: 0 0 28px; display: grid; gap: 10px; flex: 1; align-content: start; }
 .features li { display: flex; gap: 10px; font-size: .97rem; }
 .features li::before {
   content: "";
@@ -444,7 +444,7 @@ p { margin: 0 0 1em; }
   font-size: .95rem;
 }
 .addons {
-  max-width: 900px;
+  max-width: 1120px;
   margin: 40px auto 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));

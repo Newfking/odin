@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harbour Lights Gala — Community Fundraiser</title>
+<meta name="description" content="Harbour Lights Gala: an evening of food, music and a silent auction to raise money for the new community playground.">
+<script>if (window.self !== window.top) document.documentElement.classList.add("in-frame");</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --night:#0d1b2a; --deep:#132a40; --light:#ffcf5c; --coral:#ff6b5a; --sky:#7cc6fe; --ink:#0d1b2a; --paper:#f6f8fb; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:"Space Grotesk", system-ui, sans-serif; color:var(--ink); background:var(--paper); line-height:1.6; }
+  h1,h2,h3 { font-weight:700; line-height:1.02; margin:0 0 .4em; letter-spacing:-.02em; }
+  a { color:inherit; }
+  .wrap { width:min(1080px, 100% - 40px); margin-inline:auto; }
+  .hero { min-height:94vh; display:grid; align-items:center; color:#fff; position:relative; overflow:hidden; padding:70px 0;
+    background: radial-gradient(900px 500px at 80% 110%, rgba(255,207,92,.28), transparent 60%), linear-gradient(180deg, #08131f, var(--night) 40%, var(--deep)); }
+  .stars i { position:absolute; width:3px; height:3px; border-radius:50%; background:#fff; opacity:.7; animation:twinkle 3s ease-in-out infinite; }
+  @keyframes twinkle { 50% { opacity:.15; } }
+  @media (prefers-reduced-motion: reduce){ .stars i { animation:none; } }
+  .lights { position:absolute; left:0; right:0; bottom:0; height:120px; background:
+    radial-gradient(circle at 8% 100%, var(--light) 0 6px, transparent 7px), radial-gradient(circle at 22% 100%, var(--coral) 0 6px, transparent 7px),
+    radial-gradient(circle at 38% 100%, var(--sky) 0 6px, transparent 7px), radial-gradient(circle at 55% 100%, var(--light) 0 6px, transparent 7px),
+    radial-gradient(circle at 71% 100%, var(--coral) 0 6px, transparent 7px), radial-gradient(circle at 88% 100%, var(--sky) 0 6px, transparent 7px);
+    filter:drop-shadow(0 0 10px rgba(255,207,92,.8)); opacity:.9; }
+  .hero-grid { position:relative; display:grid; grid-template-columns:1.1fr .9fr; gap:44px; align-items:center; }
+  @media (max-width:880px){ .hero-grid { grid-template-columns:1fr; } }
+  .kicker { color:var(--light); font-weight:700; letter-spacing:.2em; text-transform:uppercase; font-size:.8rem; }
+  .hero h1 { font-size:clamp(3rem, 8vw, 6rem); margin:14px 0; }
+  .hero h1 span { color:var(--light); }
+  .hero p { color:#c6d3e2; font-size:1.15rem; max-width:520px; }
+  .btns { display:flex; gap:12px; flex-wrap:wrap; margin-top:24px; }
+  .btn { display:inline-block; background:var(--light); color:var(--night); padding:15px 28px; border-radius:12px; font-weight:700; text-decoration:none; border:0; cursor:pointer; font:inherit; font-weight:700; transition:.15s; }
+  .btn:hover { transform:translateY(-2px); box-shadow:0 10px 30px -8px rgba(255,207,92,.7); }
+  .btn.ghost { background:transparent; color:#fff; border:2px solid rgba(255,255,255,.35); }
+  .goal { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); border-radius:22px; padding:30px; backdrop-filter:blur(6px); }
+  .goal small { color:#c6d3e2; text-transform:uppercase; letter-spacing:.16em; font-size:.75rem; }
+  .goal .raised { font-size:clamp(2.4rem, 5vw, 3.4rem); font-weight:700; color:#fff; margin:4px 0; }
+  .goal .raised span { font-size:1.1rem; color:#c6d3e2; font-weight:500; }
+  .bar { height:16px; border-radius:999px; background:rgba(255,255,255,.12); overflow:hidden; margin:16px 0 10px; }
+  .bar i { display:block; height:100%; width:0; border-radius:999px; background:linear-gradient(90deg, var(--coral), var(--light)); transition:width 1.6s ease; }
+  .goal .meta { display:flex; justify-content:space-between; color:#c6d3e2; font-size:.92rem; }
+  .count { display:flex; gap:10px; margin-top:22px; }
+  .count div { flex:1; text-align:center; background:rgba(0,0,0,.25); border-radius:12px; padding:10px 6px; }
+  .count b { display:block; font-size:1.8rem; color:var(--light); line-height:1.1; }
+  .count span { font-size:.7rem; text-transform:uppercase; letter-spacing:.14em; color:#c6d3e2; }
+  section { padding:90px 0; }
+  h2 { font-size:clamp(2.2rem, 5vw, 3.4rem); }
+  .center { text-align:center; max-width:660px; margin:0 auto 46px; }
+  .why { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+  @media (max-width:860px){ .why { grid-template-columns:1fr; } }
+  .why div { background:#fff; border-radius:20px; padding:28px; box-shadow:0 16px 40px -24px rgba(13,27,42,.35); }
+  .why b { display:block; font-size:2.4rem; color:var(--coral); }
+  .tickets { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  @media (max-width:860px){ .tickets { grid-template-columns:1fr; } }
+  .ticket { background:#fff; border-radius:20px; padding:30px; border:2px solid #e3e9f1; position:relative; }
+  .ticket.hot { border-color:var(--night); background:var(--night); color:#fff; }
+  .ticket .p { font-size:2.6rem; font-weight:700; margin:6px 0 10px; }
+  .ticket ul { padding-left:18px; margin:0 0 20px; }
+  .ticket .btn { width:100%; text-align:center; }
+  .ticket .flag { position:absolute; top:-12px; right:20px; background:var(--coral); color:#fff; font-size:.75rem; font-weight:700; padding:4px 12px; border-radius:999px; text-transform:uppercase; letter-spacing:.08em; }
+  .sponsors { display:flex; flex-wrap:wrap; justify-content:center; gap:14px; }
+  .sponsors span { background:#fff; border:1px dashed #b8c6d6; border-radius:14px; padding:16px 24px; font-weight:700; color:#4a5b6e; }
+  .rsvp { background:var(--deep); color:#fff; }
+  .rsvp form { max-width:620px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .rsvp .full { grid-column:1 / -1; }
+  @media (max-width:560px){ .rsvp form { grid-template-columns:1fr; } }
+  .rsvp input, .rsvp select { width:100%; padding:14px 16px; border-radius:12px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.06); color:#fff; font:inherit; }
+  .rsvp select option { color:var(--ink); }
+  .rsvp input::placeholder { color:#9fb0c4; }
+  .rsvp input:focus, .rsvp select:focus { outline:2px solid var(--light); border-color:transparent; }
+  .rsvp .msg { text-align:center; font-size:1.6rem; font-weight:700; color:var(--light); }
+  footer { text-align:center; padding:40px 0 90px; font-size:.9rem; }
+  .und-demo { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:9999; background:#0b0d12; color:#fff; font:500 13px/1.4 system-ui, sans-serif; padding:10px 18px; border-radius:999px; box-shadow:0 10px 30px rgba(0,0,0,.35); white-space:nowrap; }
+  .und-demo a { color:#ffc23d; text-decoration:none; font-weight:600; }
+  .in-frame .und-demo { display:none; }
+  @media (max-width:760px){ .und-demo { white-space:normal; width:calc(100% - 32px); text-align:center; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="stars" id="stars" aria-hidden="true"></div>
+  <div class="lights" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div>
+      <div class="kicker">Community fundraiser</div>
+      <h1>Harbour Lights <span>Gala</span></h1>
+      <p>An evening of local food, live music and a silent auction, all to build a new accessible playground at Harbourside Park.</p>
+      <div class="btns"><a class="btn" href="#tickets">Get tickets</a><a class="btn ghost" href="#rsvp">RSVP</a></div>
+    </div>
+    <div class="goal">
+      <small>Raised so far</small>
+      <div class="raised">$<span id="raised" style="font-size:inherit; color:inherit; font-weight:inherit;">31,400</span> <span>of $50,000</span></div>
+      <div class="bar"><i id="bar" data-pct="63"></i></div>
+      <div class="meta"><span>63% of our goal</span><span>214 supporters</span></div>
+      <div class="count" id="countdown" data-days="40">
+        <div><b data-u="d">0</b><span>days</span></div>
+        <div><b data-u="h">0</b><span>hours</span></div>
+        <div><b data-u="m">0</b><span>mins</span></div>
+      </div>
+      <div style="margin-top:14px; color:#c6d3e2; font-size:.92rem;" id="when">Saturday · 6:30pm · Harbourside Community Hall</div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="center"><h2>Why it matters</h2><p>The old playground was built in 1989. Every family in town deserves a safe place to play, including kids who use wheelchairs or walkers.</p></div>
+    <div class="why">
+      <div><b>1</b><h3>Accessible for all</h3><p>Ramps, wide paths and ground-level play so no one sits on the sidelines.</p></div>
+      <div><b>2</b><h3>Built locally</h3><p>Local contractors, local materials, and volunteers from every corner of town.</p></div>
+      <div><b>3</b><h3>Open by summer</h3><p>Reach our goal and construction starts this spring.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="tickets" style="background:#eaf0f7;">
+  <div class="wrap">
+    <div class="center"><h2>Tickets</h2><p>Every ticket goes straight to the playground fund. Can't come? You can still donate.</p></div>
+    <div class="tickets">
+      <div class="ticket"><h3>Single</h3><div class="p">$60</div><ul><li>Dinner &amp; dessert</li><li>Live music</li><li>Silent auction</li></ul><a class="btn" href="#rsvp">Buy ticket</a></div>
+      <div class="ticket hot"><span class="flag">Best value</span><h3>Table of 8</h3><div class="p">$420</div><ul><li>Reserved table</li><li>Your name on the night's program</li><li>Bottle of local wine</li></ul><a class="btn" href="#rsvp">Book a table</a></div>
+      <div class="ticket"><h3>Donate</h3><div class="p">Any $</div><ul><li>Tax receipts over $20</li><li>Name on the donor wall</li><li>Every dollar counts</li></ul><a class="btn" href="#rsvp">Donate</a></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="center"><h2>Thank you, sponsors</h2></div>
+    <div class="sponsors"><span>Harbour Hardware</span><span>Salt &amp; Pine Café</span><span>Northside Auto</span><span>Anytown Credit Union</span><span>Greenway Lawn &amp; Garden</span><span>Your business here?</span></div>
+  </div>
+</section>
+
+<section class="rsvp" id="rsvp">
+  <div class="wrap">
+    <div class="center" style="margin-bottom:28px;"><h2>Reserve your spot</h2><p style="color:#c6d3e2;">We'll email you payment details and your tickets.</p></div>
+    <form id="rsvp-form">
+      <input name="name" placeholder="Your name" required aria-label="Your name">
+      <input name="email" type="email" placeholder="Email" required aria-label="Email">
+      <select name="ticket" aria-label="Ticket type"><option>Single ticket ($60)</option><option>Table of 8 ($420)</option><option>Donation only</option></select>
+      <input name="guests" type="number" min="1" max="8" value="1" aria-label="Number of tickets">
+      <button class="btn full" type="submit">Reserve</button>
+    </form>
+  </div>
+</section>
+
+<footer>Fundraiser page by <a href="../index.html"><b>Undiluted</b></a></footer>
+
+<div class="und-demo">Live demo by <a href="../index.html">Undiluted</a> · every site we build is custom · <a href="../order.html?plan=event-premium">Get your own →</a></div>
+
+<script>
+  // stars
+  const sky = document.getElementById("stars");
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement("i");
+    s.style.left = Math.random() * 100 + "%";
+    s.style.top = Math.random() * 70 + "%";
+    s.style.animationDelay = -Math.random() * 3 + "s";
+    sky.appendChild(s);
+  }
+  // fundraising bar: update data-pct and the numbers above as money comes in
+  const bar = document.getElementById("bar");
+  requestAnimationFrame(() => setTimeout(() => (bar.style.width = bar.dataset.pct + "%"), 150));
+
+  // Countdown. For a real event set data-date="2027-05-15T18:30:00" on #countdown.
+  // The demo uses data-days so it always shows a future date.
+  const el = document.getElementById("countdown");
+  let target;
+  if (el.dataset.date) target = new Date(el.dataset.date);
+  else {
+    target = new Date();
+    target.setDate(target.getDate() + parseInt(el.dataset.days, 10));
+    target.setDate(target.getDate() + ((6 - target.getDay() + 7) % 7)); // next Saturday
+    target.setHours(18, 30, 0, 0);
+  }
+  document.getElementById("when").textContent =
+    target.toLocaleDateString("en-CA", { weekday: "long", month: "long", day: "numeric" }) + " · 6:30pm · Harbourside Community Hall";
+  const set = (u, v) => (el.querySelector('[data-u="' + u + '"]').textContent = v);
+  function tick() {
+    let s = Math.max(0, Math.floor((target - new Date()) / 1000));
+    set("d", Math.floor(s / 86400)); s %= 86400;
+    set("h", Math.floor(s / 3600)); s %= 3600;
+    set("m", Math.floor(s / 60));
+  }
+  tick(); setInterval(tick, 30000);
+
+  // RSVP: set ENDPOINT to a Google Apps Script web app URL (see setup/google-sheets-form.gs)
+  // or a Formspree URL. Each reservation is emailed and, with Google, added to a Sheet.
+  const ENDPOINT = "";
+  document.getElementById("rsvp-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target));
+    if (ENDPOINT) { try { await fetch(ENDPOINT, { method: "POST", headers: ENDPOINT.includes("script.google.com") ? { "Content-Type": "text/plain;charset=utf-8" } : { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(data) }); } catch (_) {} }
+    e.target.outerHTML = '<p class="msg">Thank you, ' + data.name.replace(/[<>&]/g, "") + "! We'll email your details soon. ✨</p>";
+  });
+</script>
+</body>
+</html>

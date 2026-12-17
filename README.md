@@ -136,11 +136,25 @@ automatically. Make a new Square link for any price you change.
 
 **Free QR code maker:** `qr-code-generator.html` (runs in the browser; library in `js/vendor/`).
 
+**QR codes for clients (every plan includes one).** Give each client an editable short link so
+printed codes never break, even if their web address changes:
+
+```bash
+python3 setup/qr-link.py joescafe https://joescafe.ca   # create (or repoint later)
+python3 setup/qr-link.py --list                          # see all links
+```
+
+Commit and push, then make the QR code for `https://undiluted.ca/go/joescafe` with the QR maker
+and use the SVG for printing. To change where it goes, run the command again: no reprinting.
+Every demo also shows a "scan to share" QR (`templates/share-qr.js`): set `data-url` on the
+`<div data-share-qr>` to the client's short link.
+
 To add a live demo to the portfolio, drop the file in `templates/` and add an entry to
 `templates` in `js/config.js`.
 Then run `python3 setup/make-demo-previews.py` to make its preview image (the demo cards
 show a small screenshot from `images/demos/` instead of loading the whole demo). Re-run it
-whenever you change how a demo looks.
+whenever you change how a demo looks, then bump `PREVIEW_VERSION` in `js/main.js` so
+visitors' browsers fetch the new pictures instead of old stored ones.
 
 ## Running locally
 

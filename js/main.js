@@ -111,13 +111,15 @@
      Each card shows a small screenshot (images/demos/<name>.webp) instead of
      loading the whole demo site, which keeps these pages fast on phones.
      After changing a demo, regenerate its screenshot (see README). */
+  const PREVIEW_VERSION = "2";
   function tplCard(t) {
     const url = "templates/" + t.file;
-    const shot = "images/demos/" + t.file.replace(/\.html$/, ".webp");
+    // ?v= makes browsers fetch fresh pictures after we regenerate them (bump it when you do).
+    const shot = "images/demos/" + t.file.replace(/\.html$/, ".webp") + "?v=" + PREVIEW_VERSION;
     return `
       <article class="tpl reveal" data-group="${t.group}">
-        <div class="tpl-frame">
-          <img src="${shot}" alt="Preview of the ${esc(t.name)} demo site" width="800" height="550" loading="lazy" decoding="async">
+        <div class="tpl-frame" data-name="${esc(t.name)}">
+          <img src="${shot}" alt="Preview of the ${esc(t.name)} demo site" width="800" height="550" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('noshot')">
           <a href="${url}" target="_blank" rel="noopener" aria-label="Open ${esc(t.name)} demo"></a>
         </div>
         <div class="tpl-body">

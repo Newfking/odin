@@ -526,6 +526,10 @@ p { margin: 0 0 1em; }
 .tpl:hover .tpl-frame img { transform: scale(1.03); }
 @media (prefers-reduced-motion: reduce) { .tpl:hover .tpl-frame img { transform: none; } }
 .tpl-frame a { position: absolute; inset: 0; z-index: 2; }
+/* Picture failed to load: show the demo's name instead of an empty box. */
+.tpl-frame.noshot { background: linear-gradient(135deg, var(--surface-2), #1b2233); }
+.tpl-frame.noshot img { display: none; }
+.tpl-frame.noshot::after { content: attr(data-name) " — tap to open"; position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; font-weight: 600; color: var(--text); }
 .tpl-body { padding: 22px 24px 24px; display: flex; flex-direction: column; flex: 1; }
 .tpl-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 .tag {

@@ -148,11 +148,6 @@
 
   /* ---------- save to phone (installable + offline) ---------- */
   const manifest = me && me.dataset.manifest;
-  // Scope comes from this page's own address: "wedding" for wedding.html (several events can
-  // share a folder), or the whole folder when the page is the site's home page (index.html or "/").
-  const file = location.pathname.split("/").pop().replace(/\.html$/, "");
-  const page = file && file !== "index" ? file : "";
-  const scope = page || "./";
   const web = location.protocol === "https:" || location.hostname === "localhost";
   const framed = window.self !== window.top; // demo preview inside another page: no app, no button
   if (manifest) {
@@ -162,21 +157,37 @@
     }
   }
   if (manifest && web && !framed && "serviceWorker" in navigator) {
-    // An earlier version registered one worker for the whole folder; replace it with a per-page one.
-    navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => {
-      if (/\/templates\/$/.test(new URL(r.scope).pathname)) r.unregister();
-    })).catch(() => {});
-    // Scope "wedding" covers wedding.html (and /wedding) only, so each event app stays separate.
-    navigator.serviceWorker.register("sw.js", { scope }).then(() => navigator.serviceWorker.ready).then((reg) => {
-      // Save this page, the page the installed app opens, and everything it has loaded so far.
-      // Runs again a few seconds later (fonts arrive late) and when the map library loads.
-      saveForOffline = () => {
-        const urls = [location.href.split("#")[0], new URL(page ? page + ".html" : "./", location.href).href].concat(performance.getEntriesByType("resource")
-          .map((r) => r.name).filter((u) => /^https?:/.test(u) && !/tile\.openstreetmap\.org|script\.google\.com/.test(u)));
-        if (reg.active) reg.active.postMessage({ cache: urls });
-      };
-      saveForOffline();
-      setTimeout(saveForOffline, 4000);
+    const here = location.href.split("#")[0];
+    // Fallback when the manifest can't be read: "wedding" for wedding.html (several events can share
+    // a folder), or the whole folder when the page is the site's home page (index.html or "/").
+    const file = location.pathname.split("/").pop().replace(/\.html$/, "");
+    const page = file && file !== "index" ? file : "";
+    const fallback = { scope: new URL(page || "./", location.href).href, start: new URL(page ? page + ".html" : "./", location.href).href };
+    // Normally the scope and the page the installed app opens come from the manifest. If they don't
+    // cover this page (e.g. the page was renamed but the manifest wasn't), use the whole folder.
+    fetch(manifest).then((r) => r.json()).then((j) => {
+      const base = new URL(manifest, location.href);
+      const start = new URL(j.start_url || "./", base).href.split("#")[0];
+      const scope = new URL(j.scope || "./", base).href;
+      const inside = (u) => u.split("?")[0].indexOf(scope) === 0;
+      return inside(here) && inside(start) ? { scope, start } : { scope: new URL("./", location.href).href, start };
+    }).catch(() => fallback).then(({ scope, start }) => {
+      // An earlier version registered one worker for the whole /templates/ folder; remove it
+      // (but never the one this page is about to use).
+      navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => {
+        if (/\/templates\/$/.test(new URL(r.scope).pathname) && r.scope !== scope) r.unregister();
+      })).catch(() => {});
+      return navigator.serviceWorker.register("sw.js", { scope }).then(() => navigator.serviceWorker.ready).then((reg) => {
+        // Save this page, the page the installed app opens, and everything it has loaded so far.
+        // Runs again a few seconds later (fonts arrive late) and when the map library loads.
+        saveForOffline = () => {
+          const urls = [here, start].concat(performance.getEntriesByType("resource")
+            .map((r) => r.name).filter((u) => /^https?:/.test(u) && !/tile\.openstreetmap\.org|script\.google\.com/.test(u)));
+          if (reg.active) reg.active.postMessage({ cache: urls });
+        };
+        saveForOffline();
+        setTimeout(saveForOffline, 4000);
+      });
     }).catch(() => {});
   }
 

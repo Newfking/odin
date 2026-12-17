@@ -3,7 +3,7 @@
   "name": "Priya's Baby Shower",
   "short_name": "Baby Shower",
   "start_url": "baby-shower.html",
-  "scope": "./",
+  "scope": "baby-shower",
   "display": "standalone",
   "background_color": "#fffaf3",
   "theme_color": "#9cb59a",

@@ -3,7 +3,7 @@
   "name": "Maya's 30th",
   "short_name": "Maya's 30th",
   "start_url": "birthday.html",
-  "scope": "./",
+  "scope": "birthday",
   "display": "standalone",
   "background_color": "#fff7ec",
   "theme_color": "#ff4f9a",

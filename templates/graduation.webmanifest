@@ -3,7 +3,7 @@
   "name": "Jordan's Grad Party",
   "short_name": "Jordan's Grad",
   "start_url": "graduation.html",
-  "scope": "./",
+  "scope": "graduation",
   "display": "standalone",
   "background_color": "#f7f5ef",
   "theme_color": "#0e1a3a",

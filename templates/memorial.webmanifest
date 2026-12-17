@@ -3,7 +3,7 @@
   "name": "Celebrating Peggy Collins",
   "short_name": "Peggy",
   "start_url": "memorial.html",
-  "scope": "./",
+  "scope": "memorial",
   "display": "standalone",
   "background_color": "#fbfbf9",
   "theme_color": "#2f3a45",

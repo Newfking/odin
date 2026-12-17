@@ -47,6 +47,7 @@
   }
 
   /* ---------- maps ---------- */
+  let saveForOffline = () => {}; // set up below once offline support is ready
   const LEAFLET = "https://unpkg.com/leaflet@1.9.4/dist/";
   let leaflet = null;
   function loadLeaflet() {
@@ -59,7 +60,7 @@
       const s = document.createElement("script");
       s.src = LEAFLET + "leaflet.js"; s.crossOrigin = "";
       s.integrity = "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=";
-      s.onload = () => (window.L ? resolve(window.L) : reject());
+      s.onload = () => { if (!window.L) return reject(); resolve(window.L); setTimeout(() => saveForOffline(), 500); };
       s.onerror = reject;
       document.head.appendChild(s);
     });
@@ -147,25 +148,37 @@
 
   /* ---------- save to phone (installable + offline) ---------- */
   const manifest = me && me.dataset.manifest;
+  const page = manifest ? manifest.replace(/\.webmanifest$/, "") : ""; // e.g. "wedding"
   const web = location.protocol === "https:" || location.hostname === "localhost";
+  const framed = window.self !== window.top; // demo preview inside another page: no app, no button
   if (manifest) {
     const m = document.createElement("link"); m.rel = "manifest"; m.href = manifest; document.head.appendChild(m);
     if (me.dataset.icon) {
       const t = document.createElement("link"); t.rel = "apple-touch-icon"; t.href = me.dataset.icon; document.head.appendChild(t);
     }
   }
-  if (manifest && web && "serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then((reg) => {
-      // Save this page and everything it loaded, so it opens with no signal.
-      const urls = [location.href.split("#")[0]].concat(performance.getEntriesByType("resource")
-        .map((r) => r.name).filter((u) => /^https?:/.test(u) && !/tile\.openstreetmap\.org|script\.google\.com/.test(u)));
-      if (reg.active) reg.active.postMessage({ cache: urls });
+  if (manifest && web && !framed && "serviceWorker" in navigator) {
+    // An earlier version registered one worker for the whole folder; replace it with a per-page one.
+    navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => {
+      if (/\/templates\/$/.test(new URL(r.scope).pathname)) r.unregister();
+    })).catch(() => {});
+    // Scope "wedding" covers wedding.html (and /wedding) only, so each event app stays separate.
+    navigator.serviceWorker.register("sw.js", { scope: page }).then(() => navigator.serviceWorker.ready).then((reg) => {
+      // Save this page, the page the installed app opens, and everything it has loaded so far.
+      // Runs again a few seconds later (fonts arrive late) and when the map library loads.
+      saveForOffline = () => {
+        const urls = [location.href.split("#")[0], new URL(page + ".html", location.href).href].concat(performance.getEntriesByType("resource")
+          .map((r) => r.name).filter((u) => /^https?:/.test(u) && !/tile\.openstreetmap\.org|script\.google\.com/.test(u)));
+        if (reg.active) reg.active.postMessage({ cache: urls });
+      };
+      saveForOffline();
+      setTimeout(saveForOffline, 4000);
     }).catch(() => {});
   }
 
   const slot = document.querySelector("[data-save-app]");
   const standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
-  if (slot && manifest && !standalone) {
+  if (slot && manifest && !standalone && !framed) {
     const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     slot.className = "ev-save";
     slot.hidden = true;

@@ -3,7 +3,7 @@
   "name": "Harbour Lights Gala",
   "short_name": "Gala",
   "start_url": "fundraiser.html",
-  "scope": "./",
+  "scope": "fundraiser",
   "display": "standalone",
   "background_color": "#f6f8fb",
   "theme_color": "#0d1b2a",

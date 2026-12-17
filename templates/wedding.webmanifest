@@ -3,7 +3,7 @@
   "name": "Emma & Liam's Wedding",
   "short_name": "Emma & Liam",
   "start_url": "wedding.html",
-  "scope": "./",
+  "scope": "wedding",
   "display": "standalone",
   "background_color": "#fbf8f2",
   "theme_color": "#8a9a7b",

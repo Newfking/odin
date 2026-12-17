@@ -190,23 +190,25 @@
       // Don't let a slow service leave the button spinning forever.
       const ctrl = typeof AbortController === "function" ? new AbortController() : null;
       const timer = ctrl && setTimeout(() => ctrl.abort(), 45000);
-      const res = await fetch(S.formEndpoint, {
-        method: "POST",
-        signal: ctrl ? ctrl.signal : undefined,
-        headers: google ? { "Content-Type": "text/plain;charset=utf-8" } : { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ _subject: subject, ...data }),
-      })
-        .catch((err) => {
-          // Timed out: the details may still have been saved on Google's side.
-          if (err && err.name === "AbortError") err.timedOut = true;
-          throw err;
-        })
-        .finally(() => timer && clearTimeout(timer));
-      if (!res.ok) throw new Error("Form service returned " + res.status);
-      if (google) {
-        const out = await res.json().catch(() => ({}));
-        if (!out.ok) throw new Error(out.error || "Google Sheets inbox did not accept the form");
+      // The time limit covers the whole reply, including reading it (a stalled reply counts too).
+      let out = null;
+      try {
+        const res = await fetch(S.formEndpoint, {
+          method: "POST",
+          signal: ctrl ? ctrl.signal : undefined,
+          headers: google ? { "Content-Type": "text/plain;charset=utf-8" } : { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ _subject: subject, ...data }),
+        });
+        if (!res.ok) throw new Error("Form service returned " + res.status);
+        if (google) out = await res.json().catch((e) => { if (e && e.name === "AbortError") throw e; return {}; });
+      } catch (err) {
+        // Timed out: the details may still have been saved on Google's side.
+        if (err && err.name === "AbortError") err.timedOut = true;
+        throw err;
+      } finally {
+        if (timer) clearTimeout(timer);
       }
+      if (google && !out.ok) throw new Error(out.error || "Google Sheets inbox did not accept the form");
       return "sent";
     }
     // Fallback: hand off to the visitor's email app
@@ -346,7 +348,9 @@
           // small delay so a mailto hand-off can open first
           setTimeout(() => (window.location.href = p.squareLink), how === "mailto" ? 1200 : 300);
         } else {
-          window.location.href = `thanks.html?ref=${encodeURIComponent(ref)}&invoice=1`;
+          const thanks = `thanks.html?ref=${encodeURIComponent(ref)}&invoice=1`;
+          // small delay so a mailto hand-off can open first
+          setTimeout(() => (window.location.href = thanks), how === "mailto" ? 1200 : 0);
         }
       } catch (err) {
         if (p.squareLink) {

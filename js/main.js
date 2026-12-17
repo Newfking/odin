@@ -306,13 +306,16 @@
     order.addEventListener("change", update);
     update();
 
-    // Pressing Back from Square restores this page from the browser's cache,
-    // spinner and all. Reset it so the customer can change things and order.
-    window.addEventListener("pageshow", (e) => {
-      if (!e.persisted) return;
+    // Pressing Back (from Square, or after a reload) can bring this page back
+    // with the button still spinning or disabled (Firefox even remembers
+    // "disabled" on a normal reload). Always make the button usable again, and
+    // clear only "in progress" messages: keep an error panel with the order
+    // ref and email link if one is showing.
+    window.addEventListener("pageshow", () => {
       payBtn.classList.remove("is-loading");
       payBtn.disabled = false;
-      setStatus($("#order-status"), "");
+      const st = $("#order-status");
+      if (st && !st.classList.contains("err")) setStatus(st, "");
     });
 
     order.addEventListener("submit", async (e) => {
@@ -390,7 +393,9 @@
     if (saved.name) $("#who").textContent = ", " + saved.name.split(" ")[0];
     // Square's redirect URL is set to thanks.html?paid=1, invoice orders add ?invoice=1,
     // and anyone else (a bookmark, a shared link) sees neutral wording.
-    const msg = params.get("paid") ? "#paid-msg" : params.get("invoice") ? "#invoice-msg" : "#other-msg";
+    // (transactionId / orderId are added by Square itself, in case a link's redirect lacks ?paid=1.)
+    const paid = params.get("paid") || params.get("transactionId") || params.get("orderId");
+    const msg = paid ? "#paid-msg" : params.get("invoice") ? "#invoice-msg" : "#other-msg";
     ["#paid-msg", "#invoice-msg", "#other-msg"].forEach((id) => {
       const el = $(id);
       if (el) el.hidden = id !== msg;

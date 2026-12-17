@@ -1,5 +1,6 @@
 /* Free QR code maker (qr-code-generator.html). Everything runs in the browser.
-   Uses js/vendor/qrcode.js (qrcode-generator 1.4.4, MIT, Kazuhiko Arase). */
+   Uses js/vendor/qrcode.js (qrcode-generator 1.4.4, MIT, Kazuhiko Arase).
+   One drawing routine feeds both the canvas (preview + PNG) and the SVG, so they always match. */
 (function () {
   "use strict";
   if (typeof qrcode !== "function") return;
@@ -7,7 +8,8 @@
 
   const $ = (id) => document.getElementById(id);
   const canvas = $("qr-canvas"), msg = $("qr-msg");
-  let kind = "link", current = null; // current = { qr, fg, bg }
+  let kind = "link", current = null; // current = { qr, opts }
+  let logo = null; // { img, url, w, h }
 
   // Wi-Fi format: WIFI:T:WPA;S:name;P:pass;; with \ ; , : " escaped.
   const wifiEsc = (s) => s.replace(/([\\;,:"])/g, "\\$1");
@@ -33,23 +35,131 @@
     }).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
   }
 
-  function draw(target, qr, size, fg, bg) {
-    const n = qr.getModuleCount(), quiet = 4, cell = Math.max(1, Math.floor(size / (n + quiet * 2)));
-    const px = cell * (n + quiet * 2);
-    target.width = target.height = px;
-    const ctx = target.getContext("2d");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, px, px);
-    ctx.fillStyle = fg;
+  /* ---------- painters: same calls, canvas or SVG ---------- */
+  function roundPath(ctx, x, y, w, h, r) {
+    r = Math.max(0, Math.min(r, w / 2, h / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function canvasPainter(ctx) {
+    return {
+      rect(x, y, w, h, r, fill) { ctx.fillStyle = fill; if (r > 0) { roundPath(ctx, x, y, w, h, r); ctx.fill(); } else ctx.fillRect(x, y, w, h); },
+      circle(cx, cy, r, fill) { ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); },
+      image(l, x, y, w, h) { ctx.drawImage(l.img, x, y, w, h); },
+      text(str, cx, cy, px, fill) {
+        ctx.fillStyle = fill; ctx.font = "700 " + px + "px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(str, cx, cy);
+      },
+    };
+  }
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const num = (v) => Math.round(v * 100) / 100;
+  function svgPainter(out) {
+    return {
+      rect(x, y, w, h, r, fill) { out.push('<rect x="' + num(x) + '" y="' + num(y) + '" width="' + num(w) + '" height="' + num(h) + '"' + (r > 0 ? ' rx="' + num(r) + '"' : "") + ' fill="' + fill + '"/>'); },
+      circle(cx, cy, r, fill) { out.push('<circle cx="' + num(cx) + '" cy="' + num(cy) + '" r="' + num(r) + '" fill="' + fill + '"/>'); },
+      image(l, x, y, w, h) { out.push('<image href="' + esc(l.url) + '" x="' + num(x) + '" y="' + num(y) + '" width="' + num(w) + '" height="' + num(h) + '" preserveAspectRatio="xMidYMid meet"/>'); },
+      text(str, cx, cy, px, fill) { out.push('<text x="' + num(cx) + '" y="' + num(cy) + '" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-weight="700" font-size="' + num(px) + '" fill="' + fill + '" text-anchor="middle" dominant-baseline="central">' + esc(str) + "</text>"); },
+    };
+  }
+
+  // Caption font size that fits the frame width (measured with a scratch canvas).
+  const measureCtx = document.createElement("canvas").getContext("2d");
+  function captionPx(str, W) {
+    let px = W * 0.085;
+    measureCtx.font = "700 " + px + "px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+    const w = measureCtx.measureText(str).width;
+    if (w > W * 0.84) px *= (W * 0.84) / w;
+    return px;
+  }
+
+  /* ---------- the drawing ---------- */
+  // Size of everything for a given module size (cell). Caption adds a label bar under the code.
+  function layout(qr, opts, cell) {
+    const n = qr.getModuleCount(), quiet = 4, W = (n + quiet * 2) * cell;
+    const capH = opts.caption ? Math.round(W * 0.2) : 0;
+    return { n, quiet, cell, W, H: W + capH, capH };
+  }
+
+  function paint(qr, opts, L, p) {
+    const { n, quiet, cell, W, H, capH } = L, fg = opts.fg, bg = opts.bg, o = quiet * cell;
+    // Background (and frame + label bar when there's a caption).
+    if (opts.caption) {
+      const t = cell, r = cell * 2.2;
+      p.rect(0, 0, W, H, r, fg);
+      p.rect(t, t, W - 2 * t, W - t, r * 0.7, bg);
+      p.text(opts.caption, W / 2, W + capH / 2 - t / 2, captionPx(opts.caption, W), bg);
+    } else {
+      p.rect(0, 0, W, H, 0, bg);
+    }
+
+    // Logo area: a centred square of modules left clear (the error correction covers it).
+    let ls = -1, le = -1;
+    if (opts.logo) {
+      let k = Math.round(n * 0.22);
+      if (k % 2 !== n % 2) k++;
+      ls = (n - k) / 2; le = ls + k;
+    }
+    const inFinder = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
+    const inLogo = (r, c) => r >= ls && r < le && c >= ls && c < le;
+
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-      if (qr.isDark(r, c)) ctx.fillRect((c + quiet) * cell, (r + quiet) * cell, cell, cell);
+      if (!qr.isDark(r, c) || inFinder(r, c) || inLogo(r, c)) continue;
+      const x = o + c * cell, y = o + r * cell;
+      if (opts.style === "dots") p.circle(x + cell / 2, y + cell / 2, cell * 0.5, fg);
+      else if (opts.style === "rounded") p.rect(x + cell * 0.04, y + cell * 0.04, cell * 0.92, cell * 0.92, cell * 0.32, fg);
+      else p.rect(x, y, cell, cell, 0, fg);
+    }
+
+    // The three corner squares, drawn as whole shapes so they can be rounded.
+    [[0, 0], [0, n - 7], [n - 7, 0]].forEach(([r0, c0]) => {
+      const x = o + c0 * cell, y = o + r0 * cell;
+      const round = opts.style === "square" ? 0 : 1.9;
+      p.rect(x, y, 7 * cell, 7 * cell, round * cell, fg);
+      p.rect(x + cell, y + cell, 5 * cell, 5 * cell, round * 0.65 * cell, bg);
+      if (opts.style === "dots") p.circle(x + 3.5 * cell, y + 3.5 * cell, 1.55 * cell, fg);
+      else p.rect(x + 2 * cell, y + 2 * cell, 3 * cell, 3 * cell, round * 0.45 * cell, fg);
+    });
+
+    if (opts.logo) {
+      const x = o + ls * cell, s = (le - ls) * cell, pad = cell * 0.6;
+      p.rect(x, x, s, s, cell * 1.2, bg);
+      const l = opts.logo, box = s - pad * 2, k = Math.min(box / l.w, box / l.h), w = l.w * k, h = l.h * k;
+      p.image(l, x + (s - w) / 2, x + (s - h) / 2, w, h);
     }
   }
 
+  function drawCanvas(target, qr, opts, size) {
+    const L = layout(qr, opts, Math.max(2, Math.floor(size / (qr.getModuleCount() + 8))));
+    target.width = L.W; target.height = L.H;
+    paint(qr, opts, L, canvasPainter(target.getContext("2d")));
+  }
+
+  function makeSvg(qr, opts) {
+    const L = layout(qr, opts, 10), out = [];
+    paint(qr, opts, L, svgPainter(out));
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + L.W + " " + L.H + '" width="' + L.W + '" height="' + L.H + '"' +
+      (opts.style === "square" ? ' shape-rendering="crispEdges"' : "") + ">" + out.join("") + "</svg>";
+  }
+
+  /* ---------- page ---------- */
+  function options() {
+    return {
+      fg: $("qr-fg").value, bg: $("qr-bg").value, style: $("qr-style").value,
+      caption: $("qr-caption").value.trim().slice(0, 32), logo: logo,
+    };
+  }
+
   function update() {
-    const text = content(), fg = $("qr-fg").value, bg = $("qr-bg").value;
+    const text = content(), opts = options();
     current = null;
     msg.className = "qr-msg muted";
+    $("qr-ecl").disabled = !!logo;
     if (!text) {
       canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
       msg.textContent = kind === "wifi" ? "Enter your network name." : "Type something to make your QR code.";
@@ -57,24 +167,24 @@
     }
     let qr;
     try {
-      qr = qrcode(0, $("qr-ecl").value);
+      qr = qrcode(0, logo ? "H" : $("qr-ecl").value); // a logo covers part of the code, so use the strongest level
       qr.addData(text, "Byte");
       qr.make();
     } catch (_) {
       msg.className = "qr-msg warn";
-      msg.textContent = "That's too long for a QR code. Try a shorter link or lower damage tolerance.";
+      msg.textContent = "That's too long for a QR code. Try a shorter link" + (logo ? " or remove the logo." : " or lower damage tolerance.");
       return;
     }
-    current = { qr, fg, bg };
-    draw(canvas, qr, 640, fg, bg);
-    const contrast = (Math.max(lum(fg), lum(bg)) + 0.05) / (Math.min(lum(fg), lum(bg)) + 0.05);
-    if (lum(fg) > lum(bg) || contrast < 4) {
+    current = { qr, opts };
+    drawCanvas(canvas, qr, opts, 640);
+    const contrast = (Math.max(lum(opts.fg), lum(opts.bg)) + 0.05) / (Math.min(lum(opts.fg), lum(opts.bg)) + 0.05);
+    if (lum(opts.fg) > lum(opts.bg) || contrast < 4) {
       msg.className = "qr-msg warn";
-      msg.textContent = lum(fg) > lum(bg)
+      msg.textContent = lum(opts.fg) > lum(opts.bg)
         ? "Heads-up: many phones can't read a light code on a dark background. Use a dark code colour."
         : "Heads-up: these colours are close together, so some phones may not read it. Try more contrast.";
     } else {
-      msg.textContent = "Ready. Scan it with your phone camera to test.";
+      msg.textContent = "Ready. Scan it with your phone camera to test" + (logo || opts.style !== "square" ? " (always test styled codes before printing)." : ".");
     }
   }
 
@@ -91,18 +201,37 @@
   $("qr-png").addEventListener("click", () => {
     if (!current) return update();
     const c = document.createElement("canvas");
-    draw(c, current.qr, Number($("qr-size").value), current.fg, current.bg);
+    drawCanvas(c, current.qr, current.opts, Number($("qr-size").value));
     c.toBlob((b) => b && save(b, "qr-code.png"), "image/png");
   });
 
   $("qr-svg").addEventListener("click", () => {
     if (!current) return update();
-    const qr = current.qr, n = qr.getModuleCount(), q = 4, w = n + q * 2;
-    let d = "";
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += "M" + (c + q) + " " + (r + q) + "h1v1h-1z";
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + " " + w + '" shape-rendering="crispEdges">' +
-      '<rect width="' + w + '" height="' + w + '" fill="' + current.bg + '"/><path fill="' + current.fg + '" d="' + d + '"/></svg>';
-    save(new Blob([svg], { type: "image/svg+xml" }), "qr-code.svg");
+    save(new Blob([makeSvg(current.qr, current.opts)], { type: "image/svg+xml" }), "qr-code.svg");
+  });
+
+  $("qr-logo").addEventListener("change", () => {
+    const f = $("qr-logo").files && $("qr-logo").files[0];
+    if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { msg.className = "qr-msg warn"; msg.textContent = "That logo file is over 5 MB. Try a smaller image."; return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        logo = { img, url: reader.result, w: img.naturalWidth || 100, h: img.naturalHeight || 100 };
+        $("qr-logo-clear").hidden = false;
+        update();
+      };
+      img.onerror = () => { msg.className = "qr-msg warn"; msg.textContent = "Couldn't read that image. Try a PNG or JPG."; };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(f);
+  });
+  $("qr-logo-clear").addEventListener("click", () => {
+    logo = null;
+    $("qr-logo").value = "";
+    $("qr-logo-clear").hidden = true;
+    update();
   });
 
   document.querySelectorAll(".qr-tabs button").forEach((b) => b.addEventListener("click", () => {
@@ -111,7 +240,7 @@
     document.querySelectorAll(".qr-panel").forEach((p) => (p.hidden = p.dataset.panel !== kind));
     update();
   }));
-  $("qr-form").addEventListener("input", update);
-  $("qr-form").addEventListener("change", update);
+  $("qr-form").addEventListener("input", (e) => { if (e.target.id !== "qr-logo") update(); });
+  $("qr-form").addEventListener("change", (e) => { if (e.target.id !== "qr-logo") update(); });
   update();
 })();

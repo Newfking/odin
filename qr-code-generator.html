@@ -16,7 +16,7 @@
   <style>
     .qr-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; align-items: start; }
     .qr-preview { display: grid; place-items: center; background: #fff; border-radius: 16px; padding: 18px; min-height: 280px; }
-    .qr-preview canvas { width: 100%; max-width: 320px; height: auto; image-rendering: pixelated; }
+    .qr-preview canvas { width: 100%; max-width: 320px; height: auto; }
     .qr-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
     .qr-msg { margin-top: 12px; font-size: .9rem; min-height: 1.4em; }
     .qr-msg.warn { color: #ffb36b; }
@@ -27,6 +27,9 @@
     .qr-tabs button { font: inherit; font-size: .9rem; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
     .qr-tabs button[aria-pressed="true"] { background: var(--surface-2); color: var(--text); border-color: var(--aqua); }
     .qr-panel[hidden] { display: none; }
+    .qr-logo-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .qr-logo-row input[type="file"] { flex: 1; min-width: 200px; font: inherit; font-size: .9rem; color: var(--muted); }
+    .qr-logo-row .btn { padding: 8px 14px; font-size: .9rem; }
     .qr-why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
     @media (max-width: 860px) { .qr-grid, .qr-why { grid-template-columns: 1fr; } }
   </style>
@@ -94,6 +97,21 @@
             <div class="qr-colors">
               <label><input type="color" id="qr-fg" value="#111111"> Code</label>
               <label><input type="color" id="qr-bg" value="#ffffff"> Background</label>
+            </div>
+          </div>
+          <div class="form-grid" style="margin-top:18px;">
+            <div class="field"><label for="qr-style">Style</label>
+              <select id="qr-style"><option value="square">Classic squares</option><option value="rounded">Rounded</option><option value="dots">Dots</option></select>
+            </div>
+            <div class="field"><label for="qr-caption">Caption <span class="opt">(optional)</span></label>
+              <input id="qr-caption" type="text" maxlength="32" placeholder="e.g. Scan for our menu" autocomplete="off">
+            </div>
+            <div class="field full"><label for="qr-logo">Logo in the middle <span class="opt">(optional)</span></label>
+              <div class="qr-logo-row">
+                <input id="qr-logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+                <button class="btn btn-ghost" type="button" id="qr-logo-clear" hidden>Remove logo</button>
+              </div>
+              <div class="hint">Your logo stays on your device. With a logo we use the highest damage tolerance so the code still scans.</div>
             </div>
           </div>
           <div class="form-grid" style="margin-top:18px;">

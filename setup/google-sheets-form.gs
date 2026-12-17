@@ -50,6 +50,14 @@ function doPost(e) {
       : data.message !== undefined && data.email === undefined ? "Guestbook"
       : "Messages";
 
+    // Quick check first, so a flood of refused requests never queues up
+    // behind real ones waiting to save.
+    const LIMIT_MSG = { ok: false, error: "Too many submissions, try again later" };
+    if (hourlyCount() >= MAX_PER_HOUR) {
+      alertLimitOnce();
+      return reply(LIMIT_MSG);
+    }
+
     // One submission at a time, so two arriving together can't clash over
     // the header row, the same new tab, or the hourly count.
     const lock = LockService.getScriptLock();
@@ -57,17 +65,22 @@ function doPost(e) {
     // whole request (wait + save + emails) finishes well before the website
     // gives up at 45s.
     lock.waitLock(10000);
+    let overLimit = false;
     try {
-      // Check, save and count while holding the lock, so a burst of
-      // requests can't all slip past the limit at once.
+      // Check again, save and count while holding the lock, so a burst of
+      // requests can't all slip past the limit at once. Only quick work in here.
       if (hourlyCount() >= MAX_PER_HOUR) {
-        alertLimitOnce();
-        return reply({ ok: false, error: "Too many submissions, try again later" });
+        overLimit = true;
+      } else {
+        saveRow(tab, data);
+        countSubmission(); // only saved submissions count toward the limit
       }
-      saveRow(tab, data);
-      countSubmission(); // only saved submissions count toward the limit
     } finally {
       lock.releaseLock();
+    }
+    if (overLimit) {
+      alertLimitOnce(); // emailing happens after the lock is released
+      return reply(LIMIT_MSG);
     }
 
     // The row is saved. An email problem (e.g. daily quota) must not
@@ -133,22 +146,27 @@ function rateKey() {
   return "count_" + Utilities.formatDate(new Date(), "UTC", "yyyyMMddHH");
 }
 
-// These three are only called while holding the script lock.
+// hourlyCount is also read once before the lock as a quick filter;
+// the check that counts is the one made while holding the lock.
 function hourlyCount() {
   return Number(CacheService.getScriptCache().get(rateKey()) || 0);
 }
 
 // Tell the owner once per hour that the limit was hit (possible spam attack).
+// If sending fails (e.g. the daily email quota ran out), try again in 5 minutes.
 function alertLimitOnce() {
   const cache = CacheService.getScriptCache();
   const key = "alerted_" + rateKey();
   if (cache.get(key)) return;
-  cache.put(key, "1", 3600);
+  cache.put(key, "trying", 300); // stops parallel requests all sending at once
   try {
     MailApp.sendEmail(NOTIFY_EMAIL, "Website form limit reached",
       "More than " + MAX_PER_HOUR + " form submissions arrived this hour, so new ones are being refused until the hour is up. " +
       "If this wasn't a busy hour, it may be spam. Check the latest rows in: " + SpreadsheetApp.getActiveSpreadsheet().getUrl());
-  } catch (_) {}
+    cache.put(key, "sent", 3600);
+  } catch (err) {
+    console.error("Limit alert email failed, will retry: " + err);
+  }
 }
 
 function countSubmission() {

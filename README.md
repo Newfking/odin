@@ -50,12 +50,17 @@ every morning around 8am and only emails you on days something needs attention.
 | `status` | blank/`active`; `done` or `cancelled` to stop all emails |
 | `host_link`, `host_key`, `rsvp_count`, `sent` | Filled in by the script. Leave them alone. |
 
-- **Websites:** the client gets a reminder 30 and 7 days before `renews_on`, with the Square
-  link from `RENEWALS` in the script (or "we'll send an invoice" if blank). After they pay,
-  select their row → **Undiluted → Mark selected client renewed** (moves the date a year).
-  If they paid with the subscription link, also set `autopay` to `yes`: from then on their
-  reminder says Square charges them automatically. The date still only moves when you click
-  Mark renewed (after you've seen the payment in Square). Unpaid renewals are flagged weekly.
+- **Websites:** the client gets a reminder 30 and 7 days before `renews_on`.
+  - The first time, it includes the yearly Square **subscription** link (from `RENEWALS` in the
+    script). Square charges the day they sign up, then every year on that date. When the
+    subscription shows in Square, select their row → **Undiluted → Mark selected client
+    subscribed**. That sets `autopay` to `yes` and `renews_on` to one year from today.
+  - Autopay clients' reminders say Square charges their card, nothing to do. After each yearly
+    charge, check it in Square and use **Mark selected client renewed** (+1 year).
+  - A client is never sent the subscription link in a second year (no double subscriptions).
+    If autopay still isn't set, you're asked to check Square instead.
+  - Paid by invoice instead? Use **Mark selected client renewed** once paid.
+  - The date only ever moves when you use the menu. Unpaid renewals are flagged weekly.
 - **Event pages:** set `ENDPOINT` (same URL as `formEndpoint`) and `EVENT_ID` in their page.
   Their RSVPs then go to a tab like `RSVPs: smith-wedding`. The host is emailed a private
   guest-list link (live totals, printable), a count on days new RSVPs arrive, and a heads-up

@@ -219,6 +219,23 @@ reset(); clients([Object.assign({}, basic, { renews_on: day(-1), sent: "due:" + 
 check('autopay switched on after the note: no error, no duplicate same week', sent.length === 0);
 reset(); clients([basic]); activeSheet = tabs.Clients; activeRange = { getRow: () => 2, getNumRows: () => 1 }; markRenewed();
 check('Mark renewed moves the date one year', cell(2, 'renews_on') === (() => { const d = toDate(day(30)); return isoDay(new Date(d.getFullYear() + 1, d.getMonth(), d.getDate())); })() && /Joe's Cafe/.test(ui.alerts.pop()));
+
+// --- subscription links: one per client, Mark subscribed ---
+reset(); clients([basic]); RENEWALS['business-basic'].link = "https://square.link/u/TEST"; dailyCheck();
+check('30-day reminder includes the subscription link and says when Square charges', /square\.link\/u\/TEST/.test(to('joe@example.com')[0].body) && /charges \$280 the day you sign up/.test(to('joe@example.com')[0].body));
+check('you are told to use Mark subscribed', /Mark selected client subscribed/.test((mine()[0] || {}).body));
+tabs.Clients.data[1][CLIENT_HEADERS.indexOf('renews_on')] = day(5); sent = []; dailyCheck();
+check('renewal date changed after a link was sent: treated as a new year, link not sent again', to('joe@example.com').length === 1 && !/square\.link/.test(to('joe@example.com')[0].body) && /Already on automatic renewal/.test(to('joe@example.com')[0].body));
+reset(); clients([Object.assign({}, basic, { renews_on: day(5), sent: "r30:" + day(5) + ", sublink:" + day(5) })]); dailyCheck();
+check('same cycle: 7-day reminder repeats the link', /square\.link\/u\/TEST/.test(to('joe@example.com')[0].body));
+reset(); clients([Object.assign({}, basic, { renews_on: day(30), sent: "sublink:" + day(-335) })]); dailyCheck();
+check('next year, autopay not set: NO link (no double subscription), you are asked to check Square', !/square\.link/.test(to('joe@example.com')[0].body) && mine().some((m) => /sent the subscription link in an earlier year/.test(m.body)));
+sent = []; dailyCheck(); check('check-Square note not repeated', sent.length === 0);
+RENEWALS['business-basic'].link = "";
+reset(); clients([basic]); activeSheet = tabs.Clients; activeRange = { getRow: () => 2, getNumRows: () => 1 }; markSubscribed();
+check('Mark subscribed: autopay yes, next renewal one year from today', cell(2, 'autopay') === 'yes' && cell(2, 'renews_on') === day(0).replace(/^\d{4}/, (y) => String(Number(y) + 1)) && /Autopay on/.test(ui.alerts.pop()));
+reset(); clients([Object.assign({}, wed)]); activeSheet = tabs.Clients; activeRange = { getRow: () => 2, getNumRows: () => 1 }; markSubscribed();
+check('Mark subscribed ignores event clients', cell(2, 'autopay') === '' && /Select a website client/.test(ui.alerts.pop()));
 out.unshift(pass + ' passed, ' + fail + ' failed');
 document.getElementById('r').textContent += out.join('\n');
 </script></body></html>'''

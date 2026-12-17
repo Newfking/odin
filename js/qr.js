@@ -63,7 +63,7 @@
     return {
       rect(x, y, w, h, r, fill) { out.push('<rect x="' + num(x) + '" y="' + num(y) + '" width="' + num(w) + '" height="' + num(h) + '"' + (r > 0 ? ' rx="' + num(r) + '"' : "") + ' fill="' + fill + '"/>'); },
       circle(cx, cy, r, fill) { out.push('<circle cx="' + num(cx) + '" cy="' + num(cy) + '" r="' + num(r) + '" fill="' + fill + '"/>'); },
-      image(l, x, y, w, h) { out.push('<image href="' + esc(l.url) + '" x="' + num(x) + '" y="' + num(y) + '" width="' + num(w) + '" height="' + num(h) + '" preserveAspectRatio="xMidYMid meet"/>'); },
+      image(l, x, y, w, h) { out.push('<image href="' + esc(l.url) + '" xlink:href="' + esc(l.url) + '" x="' + num(x) + '" y="' + num(y) + '" width="' + num(w) + '" height="' + num(h) + '" preserveAspectRatio="xMidYMid meet"/>'); },
       text(str, cx, cy, px, fill) { out.push('<text x="' + num(cx) + '" y="' + num(cy) + '" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-weight="700" font-size="' + num(px) + '" fill="' + fill + '" text-anchor="middle" dominant-baseline="central">' + esc(str) + "</text>"); },
     };
   }
@@ -103,6 +103,7 @@
     if (opts.logo) {
       let k = Math.round(n * 0.22);
       if (k % 2 !== n % 2) k++;
+      while (k > 1 && (n - k) / 2 < 9) k -= 2; // never cover the format strip next to the corner squares
       ls = (n - k) / 2; le = ls + k;
     }
     const inFinder = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
@@ -143,7 +144,7 @@
   function makeSvg(qr, opts) {
     const L = layout(qr, opts, 10), out = [];
     paint(qr, opts, L, svgPainter(out));
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + L.W + " " + L.H + '" width="' + L.W + '" height="' + L.H + '"' +
+    return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ' + L.W + " " + L.H + '" width="' + L.W + '" height="' + L.H + '"' +
       (opts.style === "square" ? ' shape-rendering="crispEdges"' : "") + ">" + out.join("") + "</svg>";
   }
 
@@ -170,6 +171,9 @@
       qr = qrcode(0, logo ? "H" : $("qr-ecl").value); // a logo covers part of the code, so use the strongest level
       qr.addData(text, "Byte");
       qr.make();
+      if (logo && qr.getModuleCount() === 21) { // the smallest size has no room for a logo: go one size up
+        qr = qrcode(2, "H"); qr.addData(text, "Byte"); qr.make();
+      }
     } catch (_) {
       msg.className = "qr-msg warn";
       msg.textContent = "That's too long for a QR code. Try a shorter link" + (logo ? " or remove the logo." : " or lower damage tolerance.");
@@ -210,24 +214,40 @@
     save(new Blob([makeSvg(current.qr, current.opts)], { type: "image/svg+xml" }), "qr-code.svg");
   });
 
+  // Every logo is redrawn once as a plain PNG (max 512px). SVG logos then behave like any
+  // image in every browser, PNG export never gets blocked, and the SVG file embeds a PNG.
+  let logoLoad = 0;
+  const logoFail = () => { msg.className = "qr-msg warn"; msg.textContent = "Couldn't read that image. Try a PNG or JPG."; };
+  function flattenLogo(img) {
+    let w = img.naturalWidth || 512, h = img.naturalHeight || 512;
+    const k = Math.min(1, 512 / Math.max(w, h)); w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k));
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    c.getContext("2d").drawImage(img, 0, 0, w, h);
+    const url = c.toDataURL("image/png"); // throws if the browser refuses this image
+    return { img: c, url, w, h };
+  }
   $("qr-logo").addEventListener("change", () => {
     const f = $("qr-logo").files && $("qr-logo").files[0];
+    const ticket = ++logoLoad;
     if (!f) return;
     if (f.size > 5 * 1024 * 1024) { msg.className = "qr-msg warn"; msg.textContent = "That logo file is over 5 MB. Try a smaller image."; return; }
     const reader = new FileReader();
     reader.onload = () => {
+      if (ticket !== logoLoad) return;
       const img = new Image();
       img.onload = () => {
-        logo = { img, url: reader.result, w: img.naturalWidth || 100, h: img.naturalHeight || 100 };
+        if (ticket !== logoLoad) return; // a newer pick or "Remove logo" came first
+        try { logo = flattenLogo(img); } catch (_) { return logoFail(); }
         $("qr-logo-clear").hidden = false;
         update();
       };
-      img.onerror = () => { msg.className = "qr-msg warn"; msg.textContent = "Couldn't read that image. Try a PNG or JPG."; };
+      img.onerror = () => { if (ticket === logoLoad) logoFail(); };
       img.src = reader.result;
     };
     reader.readAsDataURL(f);
   });
   $("qr-logo-clear").addEventListener("click", () => {
+    logoLoad++;
     logo = null;
     $("qr-logo").value = "";
     $("qr-logo-clear").hidden = true;

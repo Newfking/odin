@@ -24,7 +24,7 @@ const NOTIFY_EMAIL = "admin@undiluted.ca";
 // Abuse limits: the web app is public, so keep junk out.
 const MAX_FIELDS = 40;            // fields per submission
 const MAX_VALUE_LENGTH = 5000;    // characters per field
-const MAX_PER_HOUR = 60;          // submissions per hour, all visitors combined
+const MAX_PER_HOUR = 300;         // valid submissions per hour, all visitors combined
 
 function doPost(e) {
   try {
@@ -39,11 +39,12 @@ function doPost(e) {
     // Spam trap: real visitors never fill the hidden _gotcha field.
     if (raw._gotcha) return reply({ ok: true });
 
-    if (!underRateLimit()) return reply({ ok: false, error: "Too many submissions, try again later" });
-
     const subject = clean(raw._subject || "New website submission").replace(/[\r\n]+/g, " ").slice(0, 150);
     const data = sanitize(raw);
     if (!Object.keys(data).length) return reply({ ok: false, error: "Empty submission" });
+
+    // Count only submissions that look real, so junk requests can't use up the limit.
+    if (!underRateLimit()) return reply({ ok: false, error: "Too many submissions, try again later" });
 
     const tab = data.order_ref ? "Orders"
       : data.attending !== undefined || data.guests !== undefined ? "RSVPs"
@@ -53,7 +54,7 @@ function doPost(e) {
     // One submission at a time, so two arriving together can't clash
     // over the header row or both try to create the same tab.
     const lock = LockService.getScriptLock();
-    lock.waitLock(20000);
+    lock.waitLock(5000); // short wait, so the website never gives up first
     try {
       saveRow(tab, data);
     } finally {
@@ -113,6 +114,14 @@ function underRateLimit() {
   const key = "count_" + Utilities.formatDate(new Date(), "UTC", "yyyyMMddHH");
   const count = Number(cache.get(key) || 0) + 1;
   cache.put(key, String(count), 3600);
+  if (count === MAX_PER_HOUR + 1) {
+    // Tell the owner once per hour that the limit was hit (possible spam attack).
+    try {
+      MailApp.sendEmail(NOTIFY_EMAIL, "Website form limit reached",
+        "More than " + MAX_PER_HOUR + " form submissions arrived this hour, so new ones are being refused until the hour is up. " +
+        "If this wasn't a busy hour, it may be spam. Check the latest rows in: " + SpreadsheetApp.getActiveSpreadsheet().getUrl());
+    } catch (_) {}
+  }
   return count <= MAX_PER_HOUR;
 }
 

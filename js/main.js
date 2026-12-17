@@ -174,7 +174,8 @@
     const body = Object.entries(data)
       .filter(([k, v]) => v && k !== "_gotcha")
       .map(([k, v]) => `${k}: ${v}`)
-      .join("\n");
+      .join("\n")
+      .slice(0, 1500); // long mailto links fail in some mail apps
     return `mailto:${S.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
   async function send(data, subject) {
@@ -184,7 +185,7 @@
       const google = S.formEndpoint.includes("script.google.com");
       // Don't let a slow service leave the button spinning forever.
       const ctrl = typeof AbortController === "function" ? new AbortController() : null;
-      const timer = ctrl && setTimeout(() => ctrl.abort(), 20000);
+      const timer = ctrl && setTimeout(() => ctrl.abort(), 30000);
       const res = await fetch(S.formEndpoint, {
         method: "POST",
         signal: ctrl ? ctrl.signal : undefined,
@@ -345,11 +346,17 @@
         }
       } catch (err) {
         if (p.squareLink) {
-          // Never block a customer from paying because the inbox hiccuped:
-          // open their email app with the details, then continue to Square.
-          setStatus(status, "Your email app will open with your order details, please hit send. Then we'll take you to Square…", "ok");
-          window.location.href = mailtoUrl(data, subject);
-          setTimeout(() => (window.location.href = p.squareLink), 2500);
+          // Never block a customer from paying because the inbox hiccuped,
+          // but don't send them to Square until their details reach us:
+          // they email them first, then continue when they're ready.
+          payBtn.classList.remove("is-loading");
+          status.className = "form-status err";
+          status.innerHTML =
+            `We couldn't save your details automatically. Please email them to us first (your order ref is <b>${esc(ref)}</b>), then continue to payment.` +
+            `<span style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">` +
+            `<a class="btn btn-ghost" href="${esc(mailtoUrl(data, subject))}">1. Email my order details</a>` +
+            `<a class="btn btn-primary" href="${esc(p.squareLink)}">2. Continue to payment →</a></span>` +
+            `<span style="display:block; margin-top:8px;">No email app? Send the details to ${esc(S.email)}.</span>`;
         } else {
           payBtn.classList.remove("is-loading");
           setStatus(status, `Something went wrong saving your details. Please try again or email ${S.email}.`, "err");

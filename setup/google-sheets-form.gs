@@ -41,10 +41,10 @@ function doPost(e) {
 
     const subject = clean(raw._subject || "New website submission").replace(/[\r\n]+/g, " ").slice(0, 150);
     const data = sanitize(raw);
-    if (!Object.keys(data).length) return reply({ ok: false, error: "Empty submission" });
+    // Every real form (orders, contact, RSVPs, guestbook) sends a name.
+    if (!data.name) return reply({ ok: false, error: "Missing name" });
 
-    // Count only submissions that look real, so junk requests can't use up the limit.
-    if (!underRateLimit()) return reply({ ok: false, error: "Too many submissions, try again later" });
+    if (overRateLimit()) return reply({ ok: false, error: "Too many submissions, try again later" });
 
     const tab = data.order_ref ? "Orders"
       : data.attending !== undefined || data.guests !== undefined ? "RSVPs"
@@ -54,12 +54,15 @@ function doPost(e) {
     // One submission at a time, so two arriving together can't clash
     // over the header row or both try to create the same tab.
     const lock = LockService.getScriptLock();
-    lock.waitLock(5000); // short wait, so the website never gives up first
+    // Up to 15s: long enough for a burst of RSVPs, short enough that the
+    // website (which waits 30s) still gets the answer.
+    lock.waitLock(15000);
     try {
       saveRow(tab, data);
     } finally {
       lock.releaseLock();
     }
+    countSubmission(); // only saved submissions count toward the hourly limit
 
     // The row is saved. An email problem (e.g. daily quota) must not
     // make the visitor think their order failed.
@@ -109,20 +112,28 @@ function asText(v) {
   return /^[=+\-@\t\r]/.test(v) ? "'" + v : v;
 }
 
-function underRateLimit() {
-  const cache = CacheService.getScriptCache();
-  const key = "count_" + Utilities.formatDate(new Date(), "UTC", "yyyyMMddHH");
-  const count = Number(cache.get(key) || 0) + 1;
-  cache.put(key, String(count), 3600);
-  if (count === MAX_PER_HOUR + 1) {
+function rateKey() {
+  return "count_" + Utilities.formatDate(new Date(), "UTC", "yyyyMMddHH");
+}
+
+function overRateLimit() {
+  const count = Number(CacheService.getScriptCache().get(rateKey()) || 0);
+  if (count === MAX_PER_HOUR) {
     // Tell the owner once per hour that the limit was hit (possible spam attack).
     try {
       MailApp.sendEmail(NOTIFY_EMAIL, "Website form limit reached",
         "More than " + MAX_PER_HOUR + " form submissions arrived this hour, so new ones are being refused until the hour is up. " +
         "If this wasn't a busy hour, it may be spam. Check the latest rows in: " + SpreadsheetApp.getActiveSpreadsheet().getUrl());
     } catch (_) {}
+    CacheService.getScriptCache().put(rateKey(), String(count + 1), 3600); // only email once
   }
-  return count <= MAX_PER_HOUR;
+  return count >= MAX_PER_HOUR;
+}
+
+function countSubmission() {
+  const cache = CacheService.getScriptCache();
+  const key = rateKey();
+  cache.put(key, String(Number(cache.get(key) || 0) + 1), 3600);
 }
 
 function saveRow(tabName, data) {

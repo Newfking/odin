@@ -165,12 +165,27 @@
   observe();
 
   /* ---------- Form sending ---------- */
+  // Email fallback. Key fields go first, and long text is shortened (by whole
+  // characters, so emoji never break) until the link is short enough for mail apps.
   const mailtoUrl = (data, subject) => {
-    const body = Object.entries(data)
+    const first = ["order_ref", "plan_name", "renewal", "name", "email", "phone", "business", "event_name", "event_date"];
+    const rank = (k) => (first.includes(k) ? first.indexOf(k) : first.length);
+    const entries = Object.entries(data)
       .filter(([k, v]) => v && k !== "_gotcha")
-      .map(([k, v]) => `${k}: ${v}`)
-      .join("\n")
-      .slice(0, 1500); // long mailto links fail in some mail apps
+      .sort(([a], [b]) => rank(a) - rank(b));
+    const build = (max) =>
+      entries
+        .map(([k, v]) => {
+          const chars = Array.from(String(v));
+          return `${k}: ${chars.length > max ? chars.slice(0, max).join("") + "…" : chars.join("")}`;
+        })
+        .join("\n");
+    let max = 1500;
+    let body = build(max);
+    while (encodeURIComponent(body).length > 1800 && max > 30) {
+      max = Math.floor(max * 0.7);
+      body = build(max);
+    }
     return `mailto:${S.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
   async function send(data, subject) {

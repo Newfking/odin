@@ -133,6 +133,8 @@ automatically. Make a new Square link for any price you change.
 - **Confetti:** call `celebrate()` (already wired to "yes" RSVPs). The birthday demo has a quiz.
 - **Save to phone + offline:** copy `event-extras.js`, `sw.js`, the event's `.webmanifest` and
   `app-icons/`. Change the manifest's name, colours and icons for the client. Works on https.
+  If the event is the site's home page (`index.html` on its own domain), set the manifest's
+  `"start_url": "./"` and `"scope": "./"`.
 
 **Free QR code maker:** `qr-code-generator.html` (runs in the browser; library in `js/vendor/`).
 

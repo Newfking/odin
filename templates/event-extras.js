@@ -84,7 +84,7 @@
 
   function buildMap(el) {
     let pins = [];
-    try { pins = JSON.parse(el.dataset.pins || "[]").filter((p) => isFinite(p.lat) && isFinite(p.lng)); } catch (_) {}
+    try { pins = JSON.parse(el.dataset.pins || "[]").filter((p) => [p.lat, p.lng].every((v) => v !== "" && v != null && typeof v !== "boolean" && Number.isFinite(+v))); } catch (_) {}
     if (!pins.length) return;
     loadLeaflet().then((L) => {
       const map = L.map(el, { scrollWheelZoom: false, tap: false });
@@ -148,7 +148,11 @@
 
   /* ---------- save to phone (installable + offline) ---------- */
   const manifest = me && me.dataset.manifest;
-  const page = manifest ? manifest.replace(/\.webmanifest$/, "") : ""; // e.g. "wedding"
+  // Scope comes from this page's own address: "wedding" for wedding.html (several events can
+  // share a folder), or the whole folder when the page is the site's home page (index.html or "/").
+  const file = location.pathname.split("/").pop().replace(/\.html$/, "");
+  const page = file && file !== "index" ? file : "";
+  const scope = page || "./";
   const web = location.protocol === "https:" || location.hostname === "localhost";
   const framed = window.self !== window.top; // demo preview inside another page: no app, no button
   if (manifest) {
@@ -163,11 +167,11 @@
       if (/\/templates\/$/.test(new URL(r.scope).pathname)) r.unregister();
     })).catch(() => {});
     // Scope "wedding" covers wedding.html (and /wedding) only, so each event app stays separate.
-    navigator.serviceWorker.register("sw.js", { scope: page }).then(() => navigator.serviceWorker.ready).then((reg) => {
+    navigator.serviceWorker.register("sw.js", { scope }).then(() => navigator.serviceWorker.ready).then((reg) => {
       // Save this page, the page the installed app opens, and everything it has loaded so far.
       // Runs again a few seconds later (fonts arrive late) and when the map library loads.
       saveForOffline = () => {
-        const urls = [location.href.split("#")[0], new URL(page + ".html", location.href).href].concat(performance.getEntriesByType("resource")
+        const urls = [location.href.split("#")[0], new URL(page ? page + ".html" : "./", location.href).href].concat(performance.getEntriesByType("resource")
           .map((r) => r.name).filter((u) => /^https?:/.test(u) && !/tile\.openstreetmap\.org|script\.google\.com/.test(u)));
         if (reg.active) reg.active.postMessage({ cache: urls });
       };

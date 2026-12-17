@@ -46,8 +46,19 @@
     ctx.arcTo(x, y, x + w, y, r);
     ctx.closePath();
   }
+  // Square with its own radius per corner [top-left, top-right, bottom-right, bottom-left].
+  function cornersPath(x, y, w, h, rs) {
+    const [a, b, c, d] = rs;
+    return [["M", x + a, y], ["L", x + w - b, y], ["Q", x + w, y, x + w, y + b], ["L", x + w, y + h - c], ["Q", x + w, y + h, x + w - c, y + h],
+      ["L", x + d, y + h], ["Q", x, y + h, x, y + h - d], ["L", x, y + a], ["Q", x, y, x + a, y]];
+  }
   function canvasPainter(ctx) {
     return {
+      blob(x, y, w, h, rs, fill) {
+        ctx.fillStyle = fill; ctx.beginPath();
+        cornersPath(x, y, w, h, rs).forEach(([k, ...v]) => (k === "M" ? ctx.moveTo(...v) : k === "L" ? ctx.lineTo(...v) : ctx.quadraticCurveTo(...v)));
+        ctx.closePath(); ctx.fill();
+      },
       rect(x, y, w, h, r, fill) { ctx.fillStyle = fill; if (r > 0) { roundPath(ctx, x, y, w, h, r); ctx.fill(); } else ctx.fillRect(x, y, w, h); },
       circle(cx, cy, r, fill) { ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); },
       image(l, x, y, w, h) { ctx.drawImage(l.img, x, y, w, h); },
@@ -61,6 +72,9 @@
   const num = (v) => Math.round(v * 100) / 100;
   function svgPainter(out) {
     return {
+      blob(x, y, w, h, rs, fill) {
+        out.push('<path d="' + cornersPath(x, y, w, h, rs).map(([k, ...v]) => k + v.map(num).join(" ")).join("") + 'Z" fill="' + fill + '"/>');
+      },
       rect(x, y, w, h, r, fill) { out.push('<rect x="' + num(x) + '" y="' + num(y) + '" width="' + num(w) + '" height="' + num(h) + '"' + (r > 0 ? ' rx="' + num(r) + '"' : "") + ' fill="' + fill + '"/>'); },
       circle(cx, cy, r, fill) { out.push('<circle cx="' + num(cx) + '" cy="' + num(cy) + '" r="' + num(r) + '" fill="' + fill + '"/>'); },
       image(l, x, y, w, h) { out.push('<image href="' + esc(l.url) + '" xlink:href="' + esc(l.url) + '" x="' + num(x) + '" y="' + num(y) + '" width="' + num(w) + '" height="' + num(h) + '" preserveAspectRatio="xMidYMid meet"/>'); },
@@ -81,7 +95,8 @@
   /* ---------- the drawing ---------- */
   // Size of everything for a given module size (cell). Caption adds a label bar under the code.
   function layout(qr, opts, cell) {
-    const n = qr.getModuleCount(), quiet = 4, W = (n + quiet * 2) * cell;
+    // A caption frame takes 1 module, so add 1 to keep the standard 4 blank modules inside it.
+    const n = qr.getModuleCount(), quiet = opts.caption ? 5 : 4, W = (n + quiet * 2) * cell;
     const capH = opts.caption ? Math.round(W * 0.2) : 0;
     return { n, quiet, cell, W, H: W + capH, capH };
   }
@@ -109,18 +124,24 @@
     const inFinder = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
     const inLogo = (r, c) => r >= ls && r < le && c >= ls && c < le;
 
+    const on = (r, c) => r >= 0 && c >= 0 && r < n && c < n && qr.isDark(r, c) && !inFinder(r, c) && !inLogo(r, c);
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-      if (!qr.isDark(r, c) || inFinder(r, c) || inLogo(r, c)) continue;
+      if (!on(r, c)) continue;
       const x = o + c * cell, y = o + r * cell;
       if (opts.style === "dots") p.circle(x + cell / 2, y + cell / 2, cell * 0.5, fg);
-      else if (opts.style === "rounded") p.rect(x + cell * 0.04, y + cell * 0.04, cell * 0.92, cell * 0.92, cell * 0.32, fg);
-      else p.rect(x, y, cell, cell, 0, fg);
+      else if (opts.style === "rounded") {
+        // Touching modules join into smooth shapes; only corners with nothing next to them are rounded.
+        const up = on(r - 1, c), dn = on(r + 1, c), lf = on(r, c - 1), rt = on(r, c + 1), R = cell * 0.5;
+        const ov = cell * 0.04; // tiny overlap so joined pieces never show a hairline seam
+        p.blob(x, y, cell + (rt ? ov : 0), cell + (dn ? ov : 0),
+          [!up && !lf ? R : 0, !up && !rt ? R : 0, !dn && !rt ? R : 0, !dn && !lf ? R : 0], fg);
+      } else p.rect(x, y, cell, cell, 0, fg);
     }
 
     // The three corner squares, drawn as whole shapes so they can be rounded.
     [[0, 0], [0, n - 7], [n - 7, 0]].forEach(([r0, c0]) => {
       const x = o + c0 * cell, y = o + r0 * cell;
-      const round = opts.style === "square" ? 0 : 1.9;
+      const round = opts.style === "square" ? 0 : opts.style === "rounded" ? 1.4 : 1.9;
       p.rect(x, y, 7 * cell, 7 * cell, round * cell, fg);
       p.rect(x + cell, y + cell, 5 * cell, 5 * cell, round * 0.65 * cell, bg);
       if (opts.style === "dots") p.circle(x + 3.5 * cell, y + 3.5 * cell, 1.55 * cell, fg);
@@ -136,7 +157,7 @@
   }
 
   function drawCanvas(target, qr, opts, size) {
-    const L = layout(qr, opts, Math.max(2, Math.floor(size / (qr.getModuleCount() + 8))));
+    const L = layout(qr, opts, Math.max(2, Math.floor(size / (qr.getModuleCount() + (opts.caption ? 10 : 8)))));
     target.width = L.W; target.height = L.H;
     paint(qr, opts, L, canvasPainter(target.getContext("2d")));
   }

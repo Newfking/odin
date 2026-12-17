@@ -392,7 +392,8 @@
     const ref = params.get("ref") || saved.ref;
     if (ref) $("#ref").textContent = ref;
     else $("#ref-wrap")?.remove();
-    if (saved.name) $("#who").textContent = ", " + saved.name.split(" ")[0];
+    const first = String(saved.name || "").trim().split(/\s+/)[0];
+    if (first) $("#who").textContent = ", " + first;
     // Square's redirect URL is set to thanks.html?paid=1, invoice orders add ?invoice=1,
     // and anyone else (a bookmark, a shared link) sees neutral wording.
     // (transactionId / orderId are added by Square itself, in case a link's redirect lacks ?paid=1.)

@@ -43,7 +43,9 @@ function saved(req) {
     // "/templates/wedding" and "/templates/wedding.html" are the same page.
     const u = new URL(req.url);
     u.search = ""; u.hash = "";
-    u.pathname = /\.html$/.test(u.pathname) ? u.pathname.replace(/\.html$/, "") : u.pathname + ".html";
+    const p = u.pathname;
+    u.pathname = /\/$/.test(p) ? p + "index.html" : /\/index\.html$/.test(p) ? p.replace(/index\.html$/, "")
+      : /\.html$/.test(p) ? p.replace(/\.html$/, "") : p + ".html";
     return caches.match(u.href);
   });
 }

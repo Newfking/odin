@@ -76,7 +76,7 @@
     pins.forEach((p) => {
       const a = document.createElement("a");
       a.href = directions(p); a.target = "_blank"; a.rel = "noopener";
-      a.textContent = "📍 " + p.title;
+      a.textContent = "📍 " + (p.title || "Directions");
       box.appendChild(a);
     });
     el.appendChild(box);
@@ -175,13 +175,15 @@
       const inside = (u) => u.split("?")[0].indexOf(scope) === 0;
       // Manifest doesn't match this page (renamed page, or a home page): cover the folder so both
       // pages are saved. Fix the manifest's start_url/scope so the installed app opens this page.
-      const ok = inside(here) && inside(start);
+      const folder = new URL("./", location.href).href; // a worker can't cover more than sw.js's folder
+      const ok = inside(here) && inside(start) && scope.indexOf(folder) === 0;
       if (!ok) console.warn("Save to phone: " + manifest + " start_url/scope don't match this page. See README.");
-      const got = ok ? { scope, start } : { scope: new URL("./", location.href).href, start };
-      try { localStorage.setItem(memo, JSON.stringify(got)); } catch (_) {}
-      return got;
+      return ok ? { scope, start } : { scope: folder, start };
     }).catch(() => fallback).then(({ scope, start }) => {
-      return navigator.serviceWorker.register("sw.js", { scope }).then(() => navigator.serviceWorker.ready).then((reg) => {
+      return navigator.serviceWorker.register("sw.js", { scope }).then(() => {
+        try { localStorage.setItem(memo, JSON.stringify({ scope, start })); } catch (_) {} // only a setup that worked
+        return navigator.serviceWorker.ready;
+      }).then((reg) => {
         // Save this page, the page the installed app opens, and everything it has loaded so far.
         // Runs again a few seconds later (fonts arrive late) and when the map library loads.
         saveForOffline = () => {

@@ -131,7 +131,7 @@
       if (opts.style === "dots") p.circle(x + cell / 2, y + cell / 2, cell * 0.5, fg);
       else if (opts.style === "rounded") {
         // Touching modules join into smooth shapes; only corners with nothing next to them are rounded.
-        const up = on(r - 1, c), dn = on(r + 1, c), lf = on(r, c - 1), rt = on(r, c + 1), R = cell * 0.5;
+        const up = on(r - 1, c), dn = on(r + 1, c), lf = on(r, c - 1), rt = on(r, c + 1), R = cell * 0.3;
         const ov = cell * 0.04; // tiny overlap so joined pieces never show a hairline seam
         p.blob(x, y, cell + (rt ? ov : 0), cell + (dn ? ov : 0),
           [!up && !lf ? R : 0, !up && !rt ? R : 0, !dn && !rt ? R : 0, !dn && !lf ? R : 0], fg);

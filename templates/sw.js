@@ -1,7 +1,7 @@
 /* Offline support for an event page ("Save to your phone").
    Each event registers this worker for its own page only (scope "wedding", "birthday", …).
-   Pages: network first, but after 3.5s with no answer the saved copy is shown (weak venue signal).
-   Other files: network first, saved copy when offline. */
+   Network first for the page and everything on it, but after 3.5s with no answer the saved copy
+   is used (weak venue signal); saved copy straight away when offline. */
 const CACHE = "undiluted-events-v2";
 const SKIP = /tile\.openstreetmap\.org|script\.google\.com/; // map tiles, form submissions
 const SLOW_MS = 3500;
@@ -11,6 +11,12 @@ self.addEventListener("activate", (e) => e.waitUntil(
   caches.keys().then((keys) => Promise.all(keys.filter((k) => k.indexOf("undiluted-events-") === 0 && k !== CACHE).map((k) => caches.delete(k))))
     .then(() => self.clients.claim())
 ));
+
+// A copy that came through a redirect (e.g. wedding.html -> /wedding) is refused for page loads,
+// so store a plain copy of it instead.
+function plain(res) {
+  return res.redirected ? new Response(res.body, { status: res.status, statusText: res.statusText, headers: res.headers }) : res;
+}
 
 // The page sends the files it loaded (and its start page), so the very first visit is saved.
 // Cross-origin files (fonts, map library) are fetched in CORS mode so the saved copies are
@@ -30,7 +36,7 @@ self.addEventListener("message", (e) => {
           ? res.clone().text().then((css) => Promise.all((css.match(/https:\/\/fonts\.gstatic\.com\/[^)\s'"]+/g) || []).slice(0, 30)
             .map((f) => fetch(f, { mode: "cors", credentials: "omit" }).then((r) => (r.ok ? c.put(f, r) : null)).catch(() => null))))
           : null;
-        return Promise.all([c.put(url.href, res), fonts]);
+        return Promise.all([c.put(url.href, plain(res)), fonts]);
       })
       .catch(() => null);
   }))));
@@ -53,7 +59,7 @@ function saved(req) {
 function keep(req, res) {
   if (res && res.ok) {
     const copy = res.clone();
-    caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+    caches.open(CACHE).then((c) => c.put(req, plain(copy))).catch(() => {});
   }
   return res;
 }
@@ -61,10 +67,7 @@ function keep(req, res) {
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || SKIP.test(req.url) || !/^https?:/.test(req.url)) return;
-  if (req.mode !== "navigate") {
-    e.respondWith(fetch(req).then((res) => keep(req, res)).catch(() => saved(req).then((hit) => hit || Response.error())));
-    return;
-  }
+  // Pages, photos, fonts and scripts alike: network first, saved copy after SLOW_MS or when offline.
   e.respondWith(new Promise((resolve) => {
     let done = false;
     const finish = (res) => { if (!done) { done = true; resolve(res); } };

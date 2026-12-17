@@ -162,7 +162,10 @@
     // a folder), or the whole folder when the page is the site's home page (index.html or "/").
     const file = location.pathname.split("/").pop().replace(/\.html$/, "");
     const page = file && file !== "index" ? file : "";
-    const fallback = { scope: new URL(page || "./", location.href).href, start: new URL(page ? page + ".html" : "./", location.href).href };
+    // The setup this page settled on last time is reused if the manifest can't be read (e.g. offline).
+    const memo = "und-sw:" + location.pathname;
+    let fallback = { scope: new URL(page || "./", location.href).href, start: new URL(page ? page + ".html" : "./", location.href).href };
+    try { const m = JSON.parse(localStorage.getItem(memo) || "null"); if (m && m.scope && m.start) fallback = m; } catch (_) {}
     // Normally the scope and the page the installed app opens come from the manifest. If they don't
     // cover this page (e.g. the page was renamed but the manifest wasn't), use the whole folder.
     fetch(manifest).then((r) => r.json()).then((j) => {
@@ -170,13 +173,14 @@
       const start = new URL(j.start_url || "./", base).href.split("#")[0];
       const scope = new URL(j.scope || "./", base).href;
       const inside = (u) => u.split("?")[0].indexOf(scope) === 0;
-      return inside(here) && inside(start) ? { scope, start } : { scope: new URL("./", location.href).href, start };
+      // Manifest doesn't match this page (renamed page, or a home page): cover the folder so both
+      // pages are saved. Fix the manifest's start_url/scope so the installed app opens this page.
+      const ok = inside(here) && inside(start);
+      if (!ok) console.warn("Save to phone: " + manifest + " start_url/scope don't match this page. See README.");
+      const got = ok ? { scope, start } : { scope: new URL("./", location.href).href, start };
+      try { localStorage.setItem(memo, JSON.stringify(got)); } catch (_) {}
+      return got;
     }).catch(() => fallback).then(({ scope, start }) => {
-      // An earlier version registered one worker for the whole /templates/ folder; remove it
-      // (but never the one this page is about to use).
-      navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => {
-        if (/\/templates\/$/.test(new URL(r.scope).pathname) && r.scope !== scope) r.unregister();
-      })).catch(() => {});
       return navigator.serviceWorker.register("sw.js", { scope }).then(() => navigator.serviceWorker.ready).then((reg) => {
         // Save this page, the page the installed app opens, and everything it has loaded so far.
         // Runs again a few seconds later (fonts arrive late) and when the map library loads.

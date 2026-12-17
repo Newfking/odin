@@ -26,7 +26,10 @@ var MailApp = {
   getRemainingDailyQuota: () => quota,
 };
 var CacheService = { getScriptCache: () => ({ get: (k) => store[k], put: (k, v) => { if (cachePutFails) throw new Error('cache down'); store[k] = v; } }) };
-var Utilities = { formatDate: () => hour, base64EncodeWebSafe: (s) => btoa(s) };
+let zoneUsed = '';
+var Utilities = { formatDate: (d, tz, fmt) => { if (fmt !== 'yyyy-MM-dd') return hour; zoneUsed = tz;
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); },
+  base64EncodeWebSafe: (s) => btoa(s) };
 var LockService = { getScriptLock: () => ({ waitLock() { if (lockFails) throw new Error('timeout'); held = true; }, releaseLock() { held = false; } }),
   getDocumentLock: () => ({ tryLock: () => !docBusy, releaseLock() {} }) };
 Object.assign(Utilities, { getUuid: () => crypto.randomUUID() });
@@ -46,10 +49,14 @@ function mkSheet(name) {
       getValue: () => at(r, c),
       setValues(v) { v.forEach((row, i) => row.forEach((x, j) => { while (data.length < r + i) data.push([]); data[r + i - 1][c + j - 1] = x; })); return this; },
       setValue(x) { return this.setValues([[x]]); },
-      setFontWeight() { return this; }, setDataValidation() { return this; }, setNumberFormat() { return this; } }; } };
+      setFontWeight() { return this; }, setDataValidation() { return this; }, setNumberFormat() { return this; } }; },
+    getActiveRange: () => activeRange };
   return sh;
 }
-var SpreadsheetApp = { getActiveSpreadsheet: () => ({ getSheetByName: (n) => tabs[n], insertSheet: (n) => (tabs[n] = mkSheet(n)), getUrl: () => "https://docs.google.com/x" }) };
+let ui = { alerts: [] }, activeSheet = null, activeRange = null;
+var SpreadsheetApp = { getActiveSpreadsheet: () => ({ getSheetByName: (n) => tabs[n], insertSheet: (n) => (tabs[n] = mkSheet(n)), getUrl: () => "https://docs.google.com/x",
+    getSpreadsheetTimeZone: () => "Sheet/Zone", toast() {} }),
+  getUi: () => ({ alert: (m) => ui.alerts.push(m) }), getActiveSheet: () => activeSheet };
 var ContentService = { createTextOutput: (t) => ({ setMimeType: () => t }), MimeType: { JSON: 1 } };
 </script>
 <script src="setup/google-sheets-form.gs"></script>
@@ -131,7 +138,7 @@ const key = cell(2, 'host_key');
 check('host key + link made', /^[a-f0-9]{32}$/.test(key) && cell(2, 'host_link') === WEB_APP_URL + '?event=smith-wedding&key=' + key);
 const hostMail = to('host@example.com');
 check('host gets link email + RSVP count email', hostMail.length === 2 && /guest list link/i.test(hostMail[0].subject) && /2 new responses/.test(hostMail[1].subject), hostMail.map((m) => m.subject).join('|'));
-check('RSVP email counts: 3 people coming, 1 can\'t', /So far: 3 people coming \(1 reply\), 1 can't make it/.test(hostMail[1].body), hostMail[1] && hostMail[1].body);
+check('RSVP email counts: 3 people coming, 1 can\'t', /So far: 3 people coming \(1 reply\), 1 can't make it/.test(hostMail[1].body));
 check('no guest-typed text in host emails', !hostMail.some((m) => /EVIL|evil/.test(m.subject + m.body)));
 const summ = mine().filter((m) => /client update/.test(m.subject));
 check('you get one summary email', summ.length === 1 && /Guest list link sent/.test(summ[0].body));
@@ -187,6 +194,23 @@ mailFailTo = ""; sent = []; dailyCheck(); check('…and the retry goes out', to(
 reset(); clients([basic]); docBusy = true; dailyCheck(); check('check already running: second one does nothing', sent.length === 0);
 reset(); dailyCheck(); check('no Clients tab yet: no errors, no emails', sent.length === 0);
 reset(); clients([basic]); dailyCheck(); post(order()); check('website orders still work alongside', rows.some((x) => x.tab === 'Orders') && mine().length === 2);
+
+// --- review round: header safety, time zone, missing columns, autopay ---
+reset(); tabs.Clients = mkSheet('Clients'); tabs.Clients.data.push(["client", "", "email", "plan"]); tabs.Clients.data.push(["Joe", "x", "joe@example.com", "business-basic"]);
+clientSheet(); const hdr = tabs.Clients.data[0];
+check('setup never moves existing headers (blank gap kept)', hdr[0] === 'client' && hdr[1] === '' && hdr[2] === 'email' && hdr[3] === 'plan' && hdr.indexOf('renews_on') > 3 && hdr.indexOf('host_key') > 3, hdr.join('|'));
+reset(); clients([basic]); dailyCheck(); check('dates are read in the Sheet\'s own time zone', zoneUsed === 'Sheet/Zone');
+reset(); { const h = CLIENT_HEADERS.filter((x) => x !== 'host_key' && x !== 'host_link'); const sh = tabs.Clients = mkSheet('Clients'); sh.data.push(h);
+  sh.data.push(h.map((k) => (wed[k] === undefined ? "" : wed[k]))); }
+dailyCheck(); { const lm = to('host@example.com').find((m) => /guest list link/i.test(m.subject));
+  check('missing host_key column: added automatically, link has a real key', lm && /key=[a-f0-9]{32}\b/.test(lm.body), lm && lm.body.match(/key=\S*/)[0]); }
+reset(); clients([Object.assign({}, basic, { autopay: "yes" })]); RENEWALS['business-basic'].link = "https://square.link/u/TEST"; dailyCheck(); RENEWALS['business-basic'].link = "";
+check('autopay client: reminder says nothing to do, no subscribe link', /Nothing to do/.test(to('joe@example.com')[0].body) && !/square\.link/.test(to('joe@example.com')[0].body));
+reset(); clients([Object.assign({}, basic, { autopay: "yes", renews_on: day(-1) })]); dailyCheck();
+check('autopay renewal passed: date moved a year, you are asked to check Square', cell(2, 'renews_on') === (() => { const d = toDate(day(-1)); return isoDay(new Date(d.getFullYear() + 1, d.getMonth(), d.getDate())); })() && /Autopay renewal/.test((mine()[0] || {}).body));
+sent = []; dailyCheck(); check('autopay: no repeat note, no early reminder for next year', sent.length === 0);
+reset(); clients([basic]); activeSheet = tabs.Clients; activeRange = { getRow: () => 2, getNumRows: () => 1 }; markRenewed();
+check('Mark renewed moves the date one year', cell(2, 'renews_on') === (() => { const d = toDate(day(30)); return isoDay(new Date(d.getFullYear() + 1, d.getMonth(), d.getDate())); })() && /Joe's Cafe/.test(ui.alerts.pop()));
 out.unshift(pass + ' passed, ' + fail + ' failed');
 document.getElementById('r').textContent += out.join('\n');
 </script></body></html>'''

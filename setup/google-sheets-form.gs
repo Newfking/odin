@@ -294,10 +294,12 @@ function reply(obj) {
 /* ================================================================== */
 // One row per client. You fill in: client, email, plan, site, renews_on (websites),
 // ends_on (event pages), event_id (event pages, e.g. smith-wedding), status, notes.
+// autopay: "yes" once a client is on the yearly Square subscription (Square charges them
+// automatically, so their reminder says so instead of sending the subscribe link again).
 // The script fills in: host_link, host_key, rsvp_count, sent (what it has already emailed).
 // status: blank or "active" = checked daily. "done" / "cancelled" = ignored.
 
-const CLIENT_HEADERS = ["client", "email", "plan", "site", "renews_on", "ends_on", "event_id",
+const CLIENT_HEADERS = ["client", "email", "plan", "site", "renews_on", "autopay", "ends_on", "event_id",
   "status", "notes", "host_link", "rsvp_count", "sent", "host_key"];
 const EVENT_ID_RE = /^[a-z0-9][a-z0-9-]{1,39}$/;
 const DAY_MS = 86400000;
@@ -342,7 +344,7 @@ function markRenewed() {
     const cell = sh.getRange(r, cols.renews_on + 1);
     const d = toDate(cell.getValue());
     if (!d) continue;
-    cell.setValue(new Date(d.getFullYear() + 1, d.getMonth(), d.getDate()));
+    cell.setValue(isoDay(new Date(d.getFullYear() + 1, d.getMonth(), d.getDate()))); // Sheets reads it as a date
     done.push(sh.getRange(r, cols.client + 1).getValue() || "row " + r);
   }
   ui.alert(done.length ? "Renewed for another year: " + done.join(", ") : "No renews_on date found in the selected row(s).");
@@ -358,8 +360,9 @@ function dailyCheck() {
   const lock = LockService.getDocumentLock();
   if (!lock.tryLock(1000)) return; // another check is already running
   try {
+    if (SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Clients")) safe(() => clientSheet());
     const c = readClients();
-    const today = startOfDay(new Date());
+    const today = toDate(new Date());
     const forYou = [];
     c.rows.forEach((client) => safe(() => checkClient(c, client, today, forYou)));
     if (forYou.length) {
@@ -384,6 +387,7 @@ function checkClient(c, client, today, forYou) {
     const due = toDate(client.get("renews_on"));
     if (!due) return;
     const iso = isoDay(due), days = daysBetween(today, due);
+    const autopay = /^(yes|y|true|1)$/i.test(String(client.get("autopay")).trim());
     const noEmail = () => {
       if (sent.indexOf("noemail:" + iso) !== -1) return;
       mark("noemail:" + iso);
@@ -391,15 +395,21 @@ function checkClient(c, client, today, forYou) {
     };
     if (days >= 0 && days <= 7 && sent.indexOf("r7:" + iso) === -1) {
       if (!hasEmail) return noEmail();
-      sendRenewalReminder(client, plan, email, due, days);
+      sendRenewalReminder(client, plan, email, due, days, autopay);
       mark("r7:" + iso);
       if (sent.indexOf("r30:" + iso) === -1) mark("r30:" + iso);
       forYou.push("Reminder sent: " + name + " (" + RENEWALS[plan].name + ") renews " + niceDay(due) + ".");
     } else if (days > 7 && days <= 30 && sent.indexOf("r30:" + iso) === -1) {
       if (!hasEmail) return noEmail();
-      sendRenewalReminder(client, plan, email, due, days);
+      sendRenewalReminder(client, plan, email, due, days, autopay);
       mark("r30:" + iso);
       forYou.push("Reminder sent: " + name + " (" + RENEWALS[plan].name + ") renews " + niceDay(due) + ".");
+    } else if (days < 0 && sent.indexOf("due:" + iso) === -1 && autopay) {
+      // Square charges subscription clients itself: move the date on a year and ask you to confirm.
+      mark("due:" + iso);
+      setCell(c, client, "renews_on", isoDay(new Date(due.getFullYear() + 1, due.getMonth(), due.getDate())));
+      forYou.push("Autopay renewal: Square should have charged " + name + " on " + niceDay(due) + ". Check the payment in " +
+        "Square. Their renews_on has been moved to next year. If the payment failed, contact them.");
     } else if (days < 0 && sent.indexOf("due:" + iso) === -1) {
       mark("due:" + iso);
       forYou.push("Renewal date passed: " + name + " was due " + niceDay(due) + ". Once they've paid, select their row " +
@@ -420,7 +430,12 @@ function checkClient(c, client, today, forYou) {
     }
     const id = String(client.get("event_id")).trim().toLowerCase();
     // Guest-list link: made once per event, emailed to the host once.
-    if (EVENT_ID_RE.test(id)) {
+    if (EVENT_ID_RE.test(id) && (c.cols.host_key === undefined || c.cols.host_link === undefined)) {
+      if (sent.indexOf("nokeycol") === -1) {
+        mark("nokeycol");
+        forYou.push("The Clients tab is missing the host_key or host_link column, so guest list links can't be made. Use Undiluted -> Set up Clients tab.");
+      }
+    } else if (EVENT_ID_RE.test(id)) {
       if (!/^[a-f0-9]{32}$/.test(String(client.get("host_key")))) {
         const key = Utilities.getUuid().replace(/-/g, "");
         setCell(c, client, "host_key", key);
@@ -466,14 +481,15 @@ function clientMail(to, subject, lines) {
     "Undiluted", "https://undiluted.ca"]).join("\n"), name: "Undiluted", replyTo: NOTIFY_EMAIL });
 }
 
-function sendRenewalReminder(client, plan, email, due, days) {
+function sendRenewalReminder(client, plan, email, due, days, autopay) {
   const r = RENEWALS[plan];
   const site = String(client.get("site")).trim().replace(/[\r\n]+/g, " ").slice(0, 100);
   clientMail(email, "Your website plan renews " + (days <= 7 ? "soon" : "next month") + " (" + niceDay(due) + ")", [
     greet(client), "",
     "Just a heads-up: your " + r.name + " plan" + (site ? " for " + site : "") + " renews on " + niceDay(due) +
       " at " + r.price + ". That keeps your site online, your domain renewed and your monthly edits included.", "",
-    r.link ? "You can renew securely through Square here: " + r.link
+    autopay ? "You're on automatic yearly renewal, so Square will charge the card on file. Nothing to do."
+      : r.link ? "You can renew securely through Square here: " + r.link + " (it then renews automatically each year, and you can cancel anytime)."
       : "We'll email you a secure Square invoice before then.", "",
     "Want to change plans or stop? Just reply and let us know. No hidden fees, ever.",
   ]);
@@ -601,9 +617,13 @@ function guestListPage(id, key) {
 function clientSheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sh = ss.getSheetByName("Clients") || ss.insertSheet("Clients");
-  const have = sh.getLastRow() ? sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0].map((h) => String(h).trim().toLowerCase()) : [];
-  const headers = have.filter((h) => h).concat(CLIENT_HEADERS.filter((h) => have.indexOf(h) === -1));
-  sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight("bold");
+  // Existing headers are never moved or renamed (that would put labels over the wrong data).
+  // Missing ones are added after the last used column.
+  const width = sh.getLastRow() ? sh.getLastColumn() : 0;
+  const have = width ? sh.getRange(1, 1, 1, width).getValues()[0].map((h) => String(h).trim().toLowerCase()) : [];
+  const missing = CLIENT_HEADERS.filter((h) => have.indexOf(h) === -1);
+  if (missing.length) sh.getRange(1, width + 1, 1, missing.length).setValues([missing]);
+  sh.getRange(1, 1, 1, width + missing.length).setFontWeight("bold");
   sh.setFrozenRows(1);
   return sh;
 }
@@ -649,8 +669,12 @@ function isActive(client) {
 
 /* ----------------------------- dates ------------------------------ */
 
+/** Sheets gives date cells as midnight in the SPREADSHEET's time zone; read them in that zone. */
+function sheetZone() {
+  return safe(() => SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(), null) || Session.getScriptTimeZone();
+}
 function toDate(v) {
-  if (v instanceof Date && !isNaN(v)) return startOfDay(v);
+  if (v instanceof Date && !isNaN(v)) v = Utilities.formatDate(v, sheetZone(), "yyyy-MM-dd");
   const m = String(v || "").trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
   return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
 }

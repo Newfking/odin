@@ -161,11 +161,25 @@
   // or a Formspree URL so the family receives each message.
   // New entries appear on the page right away; add approved ones to the HTML to keep them.
   const ENDPOINT = "";
+  // Returns true only if the form service confirmed it saved the entry.
+  async function sendForm(body) {
+    try {
+      const google = ENDPOINT.includes("script.google.com");
+      const res = await fetch(ENDPOINT, { method: "POST", headers: google ? { "Content-Type": "text/plain;charset=utf-8" } : { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) });
+      if (!res.ok) return false;
+      if (google) { const out = await res.json().catch(() => ({})); return !!out.ok; }
+      return true;
+    } catch (_) { return false; }
+  }
+  function sendFailed(form) {
+    const b = form.querySelector('button[type="submit"]') || form.querySelector("button");
+    if (b) b.textContent = "Couldn't send. Please try again";
+  }
   document.getElementById("book-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = e.target;
     const data = Object.fromEntries(new FormData(f));
-    if (ENDPOINT) { try { await fetch(ENDPOINT, { method: "POST", headers: ENDPOINT.includes("script.google.com") ? { "Content-Type": "text/plain;charset=utf-8" } : { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ _subject: "Guestbook: " + data.name, ...data }) }); } catch (_) {} }
+    if (ENDPOINT && !(await sendForm({ _subject: "Guestbook: " + data.name, ...data }))) return sendFailed(f);
     const div = document.createElement("div");
     div.className = "entry";
     const p = document.createElement("p"); p.textContent = "“" + data.message + "”";

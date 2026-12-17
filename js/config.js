@@ -79,7 +79,8 @@ window.SITE = {
         "Custom design with 2 pages (e.g. home + menu or services)",
         "2 hours of edits every month (double the time)",
         "Priority changes: done by the next business day",
-        "QR code + printable sign included ($100 value)",
+        "A simple logo designed for you",
+        "QR code + printable sign for your counter or window",
         "A yearly refresh: new photos, colours or layout tweaks",
       ],
     },
@@ -91,7 +92,6 @@ window.SITE = {
       price: 120,
       billing: "one-time",
       note: "Online for 6 months",
-      renews: 60,
       featured: false,
       squareLink: "",
       features: [
@@ -111,8 +111,6 @@ window.SITE = {
       price: 220,
       billing: "one-time",
       note: "Online for 12 months",
-      renews: 100,
-      renewLabel: "Keep the page & domain after that",
       featured: true,
       squareLink: "",
       features: [
@@ -133,18 +131,6 @@ window.SITE = {
   renewals: [
     { name: "Basic renewal (per year)",      price: 280, squareLink: "" },
     { name: "Plus renewal (per year)",       price: 560, squareLink: "" },
-    { name: "Keep an event page online (per year)",   price: 60,  squareLink: "" },
-    { name: "Keep an event page + domain (per year)", price: 100, squareLink: "" },
-  ],
-
-  /* ---- Add-ons (shown under pricing, quoted manually) ----
-     for: which plans can pick it on the order page:
-     a list of groups ("business", "event") and/or plan ids,
-     e.g. for: ["business"]. Leave out = all plans. */
-  addons: [
-    { name: "Simple logo", price: "$150", for: ["business"] },
-    { name: "QR code: on your site + printable sign", price: "$100", for: ["business-basic", "event"] },
-    { name: "Custom domain for an Event Page", price: "$30/yr", for: ["event-basic"] },
   ],
 
   /* ---- Live demos (portfolio page) ---------------------

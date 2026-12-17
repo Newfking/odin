@@ -169,10 +169,24 @@
   // RSVP: set ENDPOINT to a Google Apps Script web app URL (see setup/google-sheets-form.gs)
   // or a Formspree URL. Each RSVP is emailed and, with Google, added to a Sheet: your guest list.
   const ENDPOINT = "";
+  // Returns true only if the form service confirmed it saved the entry.
+  async function sendForm(body) {
+    try {
+      const google = ENDPOINT.includes("script.google.com");
+      const res = await fetch(ENDPOINT, { method: "POST", headers: google ? { "Content-Type": "text/plain;charset=utf-8" } : { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) });
+      if (!res.ok) return false;
+      if (google) { const out = await res.json().catch(() => ({})); return !!out.ok; }
+      return true;
+    } catch (_) { return false; }
+  }
+  function sendFailed(form) {
+    const b = form.querySelector('button[type="submit"]') || form.querySelector("button");
+    if (b) b.textContent = "Couldn't send. Please try again";
+  }
   document.getElementById("rsvp-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.target));
-    if (ENDPOINT) { try { await fetch(ENDPOINT, { method: "POST", headers: ENDPOINT.includes("script.google.com") ? { "Content-Type": "text/plain;charset=utf-8" } : { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(data) }); } catch (_) {} }
+    if (ENDPOINT && !(await sendForm(data))) return sendFailed(e.target);
     e.target.outerHTML = '<p class="msg">Yay, see you there, ' + data.name.replace(/[<>&]/g, "") + "! 🎉</p>";
   });
 </script>

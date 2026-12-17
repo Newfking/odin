@@ -85,11 +85,6 @@
     el.innerHTML = S.plans.filter((p) => p.group === el.dataset.pricing).map(priceCard).join("");
     observe(el);
   });
-  $$("[data-addons]").forEach((el) => {
-    el.innerHTML = S.addons
-      .map((a) => `<div class="addon"><span>${esc(a.name)}</span><b>${esc(a.price)}</b></div>`)
-      .join("");
-  });
   $$("[data-from-price]").forEach((el) => {
     const p = planById(el.dataset.fromPrice);
     if (p) el.textContent = money(p.price);
@@ -260,14 +255,6 @@
       })
       .join("");
 
-    // add-ons
-    $("#addon-options").innerHTML = S.addons
-      .map(
-        (a, i) => `<label class="check" data-for="${esc([].concat(a.for || []).join(" "))}"><input type="checkbox" name="addons" value="${esc(a.name)} (${esc(a.price)})" id="addon-${i}">
-          <span>${esc(a.name)}</span><b>${esc(a.price)}</b></label>`
-      )
-      .join("");
-
     const initial = planById(params.get("plan")) ? params.get("plan") : S.plans[0].id;
     $(`#plan-${initial}`).checked = true;
 
@@ -297,18 +284,6 @@
             ? `Optional: ${(p.renewLabel || "Keep it online after that").toLowerCase()} for ${money(p.renews)}/year. `
             : `Then ${money(p.renews)}/year from your second year. We'll remind you before it renews. `
           : "") + "No hidden fees.";
-      // only offer add-ons that fit this plan. Hide + disable the rest (disabled
-      // boxes aren't submitted) but keep their tick, so switching plans and
-      // back doesn't lose the customer's choices.
-      $$("#addon-options .check").forEach((el) => {
-        const f = el.dataset.for.split(" ").filter(Boolean);
-        const ok = !f.length || f.includes(p.id) || f.includes(p.group);
-        el.hidden = !ok;
-        $("input", el).disabled = !ok;
-      });
-      const picked = $$("#addon-options input:checked:not(:disabled)").map((i) => i.value.replace(/ \(.*\)$/, ""));
-      $("#sum-addons-row").hidden = !picked.length;
-      $("#sum-addons").textContent = picked.join(", ") + (picked.length ? " (invoiced)" : "");
 
       payBtn.textContent = p.squareLink ? `Continue to secure payment →` : `Send my order`;
       invoiceNote.hidden = !!p.squareLink;
@@ -326,7 +301,6 @@
       data.order_ref = ref;
       data.plan_name = `${p.name} — ${money(p.price)}${per(p)}`;
       if (p.renews) data.renewal = `${money(p.renews)}/year after the first ${p.group === "event" ? "period (optional)" : "year"}`;
-      data.addons = new FormData(order).getAll("addons").join(", ") || "None";
       payBtn.classList.add("is-loading");
       setStatus(status, "Saving your details…");
 
@@ -358,8 +332,14 @@
             `<a class="btn btn-primary" href="${esc(p.squareLink)}">2. Continue to payment →</a></span>` +
             `<span style="display:block; margin-top:8px;">No email app? Send the details to ${esc(S.email)}.</span>`;
         } else {
+          // Invoice plans: no payment yet, so just make sure the details reach us.
           payBtn.classList.remove("is-loading");
-          setStatus(status, `Something went wrong saving your details. Please try again or email ${S.email}.`, "err");
+          status.className = "form-status err";
+          status.innerHTML =
+            `We couldn't save your details automatically. Please email them to us instead (your order ref is <b>${esc(ref)}</b>) and we'll send your Square invoice.` +
+            `<span style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">` +
+            `<a class="btn btn-primary" href="${esc(mailtoUrl(data, subject))}">Email my order details</a></span>` +
+            `<span style="display:block; margin-top:8px;">No email app? Send the details to ${esc(S.email)}.</span>`;
         }
       }
     });

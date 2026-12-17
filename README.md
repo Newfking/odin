@@ -59,8 +59,6 @@ shown on the site: email the right one to the customer when their first period e
 |---|---|---|
 | Basic | $280/year | Subscription, billed yearly |
 | Plus | $560/year | Subscription, billed yearly |
-| Keep an event page online | $60/year | One-time (or yearly subscription) |
-| Keep an event page + domain | $100/year | One-time (or yearly subscription) |
 
 For every link:
 1. Square Dashboard → **Online Checkout** (or *Payment links*) → **Create link**.

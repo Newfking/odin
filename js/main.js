@@ -106,19 +106,17 @@
     })
   );
 
-  /* ---------- Template previews ---------- */
-  function scaleFrames() {
-    $$(".tpl-frame").forEach((f) => {
-      const ifr = $("iframe", f);
-      if (ifr) ifr.style.transform = `scale(${f.clientWidth / 1280})`;
-    });
-  }
+  /* ---------- Live demo cards ----------
+     Each card shows a small screenshot (images/demos/<name>.webp) instead of
+     loading the whole demo site, which keeps these pages fast on phones.
+     After changing a demo, regenerate its screenshot (see README). */
   function tplCard(t) {
     const url = "templates/" + t.file;
+    const shot = "images/demos/" + t.file.replace(/\.html$/, ".webp");
     return `
       <article class="tpl reveal" data-group="${t.group}">
         <div class="tpl-frame">
-          <iframe src="${url}" title="${esc(t.name)} demo preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+          <img src="${shot}" alt="Preview of the ${esc(t.name)} demo site" width="800" height="550" loading="lazy" decoding="async">
           <a href="${url}" target="_blank" rel="noopener" aria-label="Open ${esc(t.name)} demo"></a>
         </div>
         <div class="tpl-body">
@@ -144,13 +142,7 @@
     const list = limit ? mixed.slice(0, limit) : mixed;
     el.innerHTML = list.map(tplCard).join("");
     observe(el);
-    scaleFrames();
   });
-  window.addEventListener("resize", scaleFrames);
-  if ("ResizeObserver" in window) {
-    const ro = new ResizeObserver(scaleFrames);
-    $$(".tpl-frame").forEach((f) => ro.observe(f));
-  }
   // filters
   const chips = $$(".tpl-filters .chip");
   chips.forEach((c) =>
@@ -158,7 +150,6 @@
       chips.forEach((x) => x.setAttribute("aria-pressed", x === c));
       const g = c.dataset.filter;
       $$(".tpl").forEach((card) => (card.hidden = g !== "all" && card.dataset.group !== g));
-      scaleFrames();
     })
   );
 

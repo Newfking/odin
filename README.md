@@ -16,6 +16,7 @@ small businesses (and pages for events). Hosted free on GitHub Pages (see `CNAME
 | `js/main.js` | Site behaviour (you shouldn't need to touch this) |
 | `style.css` | Main site styles |
 | `templates/*.html` | Live demo sites. Each is one self-contained file. |
+| `images/demos/*.webp` | Preview screenshots of the demos, shown on the demo cards |
 
 ## Setup checklist
 
@@ -92,6 +93,9 @@ automatically. Make a new Square link for any price you change.
 
 To add a live demo to the portfolio, drop the file in `templates/` and add an entry to
 `templates` in `js/config.js`.
+Then run `python3 setup/make-demo-previews.py` to make its preview image (the demo cards
+show a small screenshot from `images/demos/` instead of loading the whole demo). Re-run it
+whenever you change how a demo looks.
 
 ## Running locally
 

@@ -4,6 +4,7 @@
  * Receives orders, contact messages and RSVPs from the website, then:
  *   1. adds a row to this spreadsheet (tabs: Orders, Messages, RSVPs, Guestbook)
  *   2. emails the details to NOTIFY_EMAIL (Reply goes to the customer)
+ *   3. for orders, emails the customer a "we got your order" confirmation
  *
  * SETUP (about 5 minutes):
  *   1. Create a new Google Sheet (signed in as admin@undiluted.ca), e.g. "Undiluted Orders".
@@ -70,6 +71,14 @@ function doPost(e) {
       notify(subject, data);
     } catch (mailErr) {
       console.error("Email failed: " + mailErr);
+    }
+    // Orders also get a "we got it" email sent to the customer.
+    if (tab === "Orders") {
+      try {
+        confirmToCustomer(data);
+      } catch (mailErr) {
+        console.error("Customer confirmation failed: " + mailErr);
+      }
     }
     return reply({ ok: true });
   } catch (err) {
@@ -161,6 +170,46 @@ function notify(subject, data) {
   };
   if (data.email && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email)) opts.replyTo = data.email;
   MailApp.sendEmail(opts);
+}
+
+/** Friendly confirmation to the customer, from your account. Replies come to you. */
+function confirmToCustomer(data) {
+  const email = String(data.email || "");
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return;
+  const line = (v, max) => String(v || "").replace(/[\r\n]+/g, " ").trim().slice(0, max);
+  const first = line(data.name, 40).split(" ")[0] || "there";
+  const ref = line(data.order_ref, 20);
+  const plan = line(data.plan_name, 80);
+  const isEvent = !!data.event_name;
+
+  const body = [
+    "Hi " + first + ",",
+    "",
+    "Thanks for choosing Undiluted! We've received your order.",
+    "",
+    "Order ref: " + ref,
+    "Plan: " + plan,
+    "",
+    "What happens next:",
+    "1. Payment: if you paid through Square, you'll get a separate receipt from Square. " +
+      "If not, we'll email you a secure Square invoice within one business day.",
+    "2. Within one business day we'll get in touch to collect your content: " +
+      (isEvent ? "photos, event details and anything else you'd like on your page." : "your logo, photos, hours, services and anything else you'd like on your site."),
+    "3. You'll get a private preview link to review before anything goes live.",
+    "",
+    "Questions? Just reply to this email.",
+    "",
+    "Undiluted",
+    "https://undiluted.ca",
+  ].join("\n");
+
+  MailApp.sendEmail({
+    to: email,
+    subject: "We got your order (" + ref + ") - Undiluted",
+    body: body,
+    name: "Undiluted",
+    replyTo: NOTIFY_EMAIL,
+  });
 }
 
 function reply(obj) {

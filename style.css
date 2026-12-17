@@ -514,15 +514,17 @@ p { margin: 0 0 1em; }
   background: #fff;
   border-bottom: 1px solid var(--line);
 }
-.tpl-frame iframe {
+.tpl-frame img {
   position: absolute;
-  top: 0; left: 0;
-  width: 1280px;
-  height: 880px;
-  border: 0;
-  transform-origin: 0 0;
-  pointer-events: none;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  transition: transform .5s ease;
 }
+.tpl:hover .tpl-frame img { transform: scale(1.03); }
+@media (prefers-reduced-motion: reduce) { .tpl:hover .tpl-frame img { transform: none; } }
 .tpl-frame a { position: absolute; inset: 0; z-index: 2; }
 .tpl-body { padding: 22px 24px 24px; display: flex; flex-direction: column; flex: 1; }
 .tpl-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }

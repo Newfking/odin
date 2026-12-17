@@ -167,6 +167,10 @@ reset(); clients([Object.assign({}, wed, { event_id: "" })]); dailyCheck();
 check('event with no event_id: you get a one-time note', /no event_id/.test((mine()[0] || {}).body));
 sent = []; dailyCheck(); check('no-event_id note not repeated', sent.length === 0);
 
+// Tests below set RENEWALS links themselves, so the real links pasted in the script don't matter.
+const realLinks = [RENEWALS['business-basic'].link, RENEWALS['business-plus'].link];
+check('renewal links in the script are Square links', realLinks.every((l) => l === "" || /^https:\/\/square\.link\/u\/[A-Za-z0-9]+$/.test(l)));
+RENEWALS['business-basic'].link = ""; RENEWALS['business-plus'].link = "";
 const basic = { client: "Joe's Cafe", email: "joe@example.com", plan: "business-basic", site: "joescafe.ca", renews_on: day(30) };
 reset(); clients([basic]); dailyCheck();
 const jm = to('joe@example.com');

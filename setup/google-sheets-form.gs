@@ -44,8 +44,8 @@ const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzkQ4avRRHX33BzV9a6
 // Yearly renewals (keep in step with js/config.js). Paste the Square subscription links here.
 // Blank link = the reminder says you'll send a Square invoice instead.
 const RENEWALS = {
-  "business-basic": { name: "Basic", price: "$280/year", link: "" },
-  "business-plus": { name: "Plus", price: "$560/year", link: "" },
+  "business-basic": { name: "Basic", price: "$280/year", link: "https://square.link/u/iC7AENO4" },
+  "business-plus": { name: "Plus", price: "$560/year", link: "https://square.link/u/utgahkQJ" },
 };
 
 // Abuse limits: the web app is public, so keep junk out.

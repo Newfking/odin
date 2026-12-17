@@ -52,7 +52,7 @@ window.SITE = {
       note: "Includes your first year of Basic",
       renews: 280,
       featured: true,
-      squareLink: "",
+      squareLink: "https://square.link/u/GOOEfFlQ",
       features: [
         "Custom 1-page design",
         "Looks great on phones, tablets & desktop",
@@ -74,7 +74,7 @@ window.SITE = {
       note: "Includes your first year of Plus",
       renews: 560,
       featured: false,
-      squareLink: "",
+      squareLink: "https://square.link/u/F94EJR7d",
       features: [
         "Everything in Website + Basic, plus:",
         "Custom design with 2 pages (e.g. home + menu or services)",
@@ -94,7 +94,7 @@ window.SITE = {
       billing: "one-time",
       note: "Online for 6 months",
       featured: false,
-      squareLink: "",
+      squareLink: "https://square.link/u/1rP5wAzR",
       features: [
         "Custom single-page design",
         "Live countdown to the big day",
@@ -113,7 +113,7 @@ window.SITE = {
       billing: "one-time",
       note: "Online for 12 months",
       featured: true,
-      squareLink: "",
+      squareLink: "https://square.link/u/M207H3Ya",
       features: [
         "Everything in Event Page",
         "Full photo gallery (up to 50 pictures)",
@@ -130,8 +130,8 @@ window.SITE = {
      matching link. Make the business ones yearly SUBSCRIPTION
      links in Square so they renew automatically.            */
   renewals: [
-    { name: "Basic renewal (per year)",      price: 280, squareLink: "" },
-    { name: "Plus renewal (per year)",       price: 560, squareLink: "" },
+    { name: "Basic renewal (per year)",      price: 280, squareLink: "https://square.link/u/iC7AENO4" },
+    { name: "Plus renewal (per year)",       price: 560, squareLink: "https://square.link/u/utgahkQJ" },
   ],
 
   /* ---- Live demos (portfolio page) ---------------------
